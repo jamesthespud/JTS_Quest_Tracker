@@ -9,5 +9,6 @@ manual-changelog:
   filename: CHANGELOG.md
   markup-type: markdown
 
+# CURSEFORGE.md is the CurseForge project page text, pasted by hand.
 ignore:
-  - CURSEFORGE.md   # the CurseForge project page text, pasted by hand
+  - CURSEFORGE.md
