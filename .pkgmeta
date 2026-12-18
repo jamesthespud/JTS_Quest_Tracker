@@ -8,3 +8,6 @@ move-folders:
 manual-changelog:
   filename: CHANGELOG.md
   markup-type: markdown
+
+ignore:
+  - CURSEFORGE.md   # the CurseForge project page text, pasted by hand
