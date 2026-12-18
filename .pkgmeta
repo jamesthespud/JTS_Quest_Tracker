@@ -1,0 +1,10 @@
+# BigWigs packager settings (used by .github/workflows/release.yml).
+# The addon lives in the JTS_QuestTracker/ folder; move it up to be the package itself.
+package-as: JTS_QuestTracker
+
+move-folders:
+  JTS_QuestTracker/JTS_QuestTracker: JTS_QuestTracker
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
