@@ -3,7 +3,7 @@
 # Tags with "alpha" or "beta" in them go up as Alpha / Beta files.
 #
 # Run it by hand (Actions > Release > Run workflow) for a dry run: it builds
-# the zip and attaches it to the run, but uploads nothing.
+# the zip and lists its files in the log, but uploads nothing.
 name: Release
 
 on:
@@ -24,7 +24,7 @@ jobs:
 
     steps:
       - name: Check out the code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0   # the packager needs the tags and history
 
@@ -32,10 +32,3 @@ jobs:
         uses: BigWigsMods/packager@v2
         with:
           args: ${{ github.event_name == 'workflow_dispatch' && '-d' || '' }}
-
-      - name: Keep the zip (dry run only)
-        if: github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@v4
-        with:
-          name: package
-          path: .release/*.zip
