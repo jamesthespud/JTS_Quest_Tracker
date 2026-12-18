@@ -231,6 +231,8 @@ local function trackingCategory()
     local sortValues, sortOrder = Choices(sortingChoices);
 
     return Category("Tracking", 2, {
+        areaQuestsGroup = Built(JQT.areaQuestOptions),
+
         sortingGroup = Group("Sorting", {
             sorting = O{ name = L('SETTINGS_SORTING_NAME'), desc = L('SETTINGS_SORTING_DESC'), arg = "Sorting", type = "select",
                 values = sortValues, sorting = sortOrder,
@@ -296,9 +298,9 @@ local function questingCategory()
         itemKeyGroup = ButtonsGroup("itemKey"),
         autoQuestGroup = Built(JQT.autoQuestOptions),
 
-        questObjectsGroup = JQT.highlightOptions and (function()
-            local group = Built(JQT.highlightOptions);
-            if group and JQT.nameplateOptions then group.args.nameplates = JQT.nameplateOptions() end
+        questObjectsGroup = (JQT.highlightOptions or JQT.nameplateOptions) and (function()
+            local group = Built(JQT.highlightOptions) or O{ name = "Quest Objects", type = "group", inline = true, args = {} };
+            if JQT.nameplateOptions then group.args.nameplates = JQT.nameplateOptions() end
             return group;
         end)() or nil,
 

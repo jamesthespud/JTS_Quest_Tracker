@@ -2,7 +2,8 @@ local _, ns = ...
 
 --[[
     Timed quests (escorts and the like): a "Time left: 4:32" line under the quest name that counts
-    down every second. Uses the same game function as Blizzard's own tracker (C_QuestLog.GetTimeAllowed).
+    down every second. Uses the same game function as Blizzard's own tracker (C_QuestLog.GetTimeAllowed; on Classic,
+    GetQuestTimers).
     The line is updated in place, so the tracker isn't redrawn every second.
 ]]
 
@@ -15,7 +16,13 @@ local LOW_TIME = 60; -- seconds: the line changes color from here on
 -- Seconds left on a timed quest, or nil when it isn't timed (or the timer has run out).
 local function readTimeLeft(questID)
     local api = C_QuestLog and C_QuestLog.GetTimeAllowed;
-    if not api then return nil end
+
+    -- Classic: the game's list of quest timers (Compat).
+    if not api then
+        local Compat = LibStub("JTSQTCompat-1.0");
+        local ok, left = pcall(Compat.GetQuestTimeLeft, Compat, questID);
+        return ok and type(left) == "number" and left > 0 and left or nil;
+    end
 
     -- pcall around the comparison too: some Forever values can't be compared.
     local ok, left = pcall(function()

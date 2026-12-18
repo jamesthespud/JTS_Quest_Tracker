@@ -38,9 +38,10 @@ local function questZones()
         if quest.zone then zones[quest.zone] = true end
     end
 
-    -- The Ready to Turn In and Turned In Today sections fold with the zones.
+    -- The Ready to Turn In, Turned In Today and world quest sections fold with the zones.
     if JQT.GetQuestSection then zones["\001ready"] = true end
     if JQT.TODAY_SECTION then zones[JQT.TODAY_SECTION] = true end
+    if JQT.AREA_SECTION then zones[JQT.AREA_SECTION] = true end
 
     return zones;
 end

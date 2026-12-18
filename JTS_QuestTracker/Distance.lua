@@ -1,9 +1,9 @@
 local _, ns = ...
 
 --[[
-    How far away each quest is, from WoW Forever's own quest helper (the same distance its on-screen
-    arrow shows), so it works without Questie. Questie is still used for quests the game has no
-    location for.
+    How far away each quest is, from the game's own quest helper on WoW Forever and Retail (the same
+    distance its on-screen arrow shows), so it works there without Questie. Questie is used for quests
+    the game has no location for, and on Classic for all of them.
 
       - Sort by Quest Proximity uses it (see LibQuestHelpers)
       - optional distance after each quest name:  [12] Wolves Across the Border  120 yd
@@ -131,7 +131,9 @@ JQT:OnSettingsApplied(function(self) self:UpdateDistanceTicker() end);
 JQT.distanceOptions = function()
     return {
         name = "Show Distance",
-        desc = "Shows how far away each quest is after its name, like  |cff9d9d9d120 yd|r. It comes from WoW's own quest helper, so Questie isn't needed. Questie (if you use it) fills in quests the game has no location for.\n\nQuests in another zone or continent may show no distance.",
+        desc = Compat:HasBuiltInQuestDistance()
+            and "Shows how far away each quest is after its name, like  |cff9d9d9d120 yd|r. It comes from WoW's own quest helper, so Questie isn't needed. Questie (if you use it) fills in quests the game has no location for.\n\nQuests in another zone or continent may show no distance."
+            or "Shows how far away each quest is after its name, like  |cff9d9d9d120 yd|r. On this version of WoW the distances come from Questie, so it needs Questie installed.\n\nQuests in another zone or continent may show no distance.",
         type = "toggle", arg = "ShowQuestDistance", width = 1.4, order = 1,
         set = function(info, value)
             JQT.db.profile[info.arg] = value;

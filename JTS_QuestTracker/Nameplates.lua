@@ -22,8 +22,11 @@ local SIZE = 16;
 local markers = {}; -- nameplate frame -> our icon frame
 local units = {};   -- unit token -> nameplate frame, for the nameplates on screen
 
+local Compat = LibStub("JTSQTCompat-1.0");
+
+-- Needs the game's "is this unit part of one of my quests?" (not on Classic).
 local function enabled()
-    return JQT.db ~= nil and JQT.db.profile.NameplateQuestIcons ~= false;
+    return JQT.db ~= nil and JQT.db.profile.NameplateQuestIcons ~= false and Compat:HasNameplateQuestCheck();
 end
 
 local function secret(value)
@@ -148,3 +151,6 @@ JQT.nameplateOptions = function()
         end
     };
 end
+
+-- Hidden where the game can't tell (Classic).
+if not LibStub("JTSQTCompat-1.0"):HasNameplateQuestCheck() then JQT.nameplateOptions = nil end

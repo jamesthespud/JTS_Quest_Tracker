@@ -19,7 +19,10 @@ local FIRST_FOREVER_QUEST_ID = 86000;
 local ICON = "|TInterface\\AddOns\\JTS_QuestTracker\\Textures\\Infinity:0|t ";
 local BLUE = { r = 0.25, g = 0.67, b = 1 };
 
+local IS_FOREVER = LibStub("JTSQTCompat-1.0").isForever;
+
 function JQT:IsNewToForever(quest)
+    if not IS_FOREVER then return false end -- Forever's own quests; other games number theirs differently
     if not quest then return false end
     if quest.sampleForever then return true end -- the preview quests
 
@@ -66,3 +69,6 @@ JQT.foreverMarkerOptions = function()
         },
     };
 end
+
+-- Only on WoW Forever.
+if not IS_FOREVER then JQT.foreverMarkerOptions = nil end

@@ -136,3 +136,6 @@ JQT.highlightOptions = function()
         }
     };
 end
+
+-- Hidden where the game has no Interact Key soft targeting.
+if not LibStub("JTSQTCompat-1.0"):HasInteractHighlight() then JQT.highlightOptions = nil end

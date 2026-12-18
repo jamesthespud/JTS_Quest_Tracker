@@ -17,8 +17,11 @@ local JQT = JTS_QuestTracker;
 local CVAR = "questLogOpen";
 local waitingForCombat = false;
 
+local IS_FOREVER = LibStub("JTSQTCompat-1.0").isForever;
+
+-- A WoW Forever workaround only.
 local function enabled()
-    return JQT.db and JQT.db.profile.HideMapQuestLog ~= false;
+    return IS_FOREVER and JQT.db and JQT.db.profile.HideMapQuestLog ~= false;
 end
 
 local function setPanel(open)
@@ -68,3 +71,5 @@ JQT.mapQuestLogOptions = function()
         },
     };
 end
+
+if not IS_FOREVER then JQT.mapQuestLogOptions = nil end

@@ -60,7 +60,12 @@ function JQT:OnEnable()
     local fresh = JTS_QuestTrackerDB == nil;
 
     self.db = LibStub("AceDB-3.0"):New("JTS_QuestTrackerDB", ns.CONSTANTS.DB_DEFAULTS, true);
-    if fresh then self.db.profile.Skin = "Modern" end
+    -- Brand new installs: the Modern look, and the tracker locked in place (unlock it in Window >
+    -- Position & Size, or move it from Edit Mode).
+    if fresh then
+        self.db.profile.Skin = "Modern";
+        self.db.profile.LockFrame = true;
+    end
 
     -- Profiles, migration of older settings, import / export (Profiles.lua).
     if self.SetupProfiles then
@@ -104,16 +109,20 @@ function JQT:OnPlayerEnteringWorld()
     end
 end
 
--- While the world map (and its quest log) is open the tracker leaves the quest log alone
--- (Compat:IsQuestLogOpen); when it closes, read the log again and redraw once.
+-- While the quest log is open the tracker leaves it alone (Compat:IsQuestLogOpen); when it closes,
+-- read the log again and redraw once. Mainline: the world map. Classic: the QuestLogFrame window.
 local function watchQuestLogClosing()
-    local map = _G.WorldMapFrame;
-    if JQT.watchingMapClose or not map or type(map.HookScript) ~= "function" then return end
-    JQT.watchingMapClose = true;
+    local frame = Compat:GetQuestLogFrame();
+    if not frame or type(frame.HookScript) ~= "function" then return end
 
-    map:HookScript("OnHide", function()
+    JQT.watchedLogFrames = JQT.watchedLogFrames or {};
+    if JQT.watchedLogFrames[frame] then return end
+    JQT.watchedLogFrames[frame] = true;
+
+    frame:HookScript("OnHide", function()
         C_Timer.After(0, function()
             QLH:OnQuestLogClosed();
+            if Compat.isClassic then QLH:Refresh() end
             if JQT.ApplyMapQuestLog then JQT:ApplyMapQuestLog() end
             if JQT.tracker then JQT:RefreshView() end
         end);
@@ -123,7 +132,7 @@ end
 local mapWatcher = CreateFrame("Frame");
 mapWatcher:RegisterEvent("ADDON_LOADED");
 mapWatcher:SetScript("OnEvent", function(_, _, name)
-    if name == "Blizzard_WorldMap" then pcall(watchQuestLogClosing) end
+    if name == "Blizzard_WorldMap" or name == "Blizzard_QuestLog" then pcall(watchQuestLogClosing) end
 end);
 
 function JQT:Initialize()
@@ -307,6 +316,8 @@ end
 local READY_SECTION = "\001ready";
 local TODAY_SECTION = "\001today"; -- Turned In Today (TurnedInToday.lua), always last
 JQT.TODAY_SECTION = TODAY_SECTION;
+local AREA_SECTION = "\001area";   -- World quests and bonus objectives (AreaQuests.lua), always first
+JQT.AREA_SECTION = AREA_SECTION;
 
 function JQT:UsesReadySection()
     local p = self.db.profile;
@@ -319,6 +330,9 @@ end
 
 -- Which section a quest is drawn in: the ready section or its own zone.
 function JQT:GetQuestSection(quest)
+    if quest.isAreaQuest and self.PinsAreaQuests and self:PinsAreaQuests() and self.db.profile.ZoneHeaderEnabled then
+        return AREA_SECTION;
+    end
     if quest.completed and not quest.failed and self:UsesReadySection() then return READY_SECTION end
     return quest.zone;
 end
@@ -327,10 +341,16 @@ end
 function JQT:GetZoneLabel(zone)
     if zone == READY_SECTION then return JQTL:GetString('QT_READY_TO_TURN_IN') end
     if zone == TODAY_SECTION then return "Turned in today" end
+    if zone == AREA_SECTION then return "World Quests & Bonus Objectives" end
     return zone;
 end
 
 local function sortQuests(quest, otherQuest)
+    -- World quests and bonus objectives first, while they're pinned (AreaQuests.lua).
+    if JQT.PinsAreaQuests and JQT:PinsAreaQuests() and (quest.isAreaQuest and true) ~= (otherQuest.isAreaQuest and true) then
+        return quest.isAreaQuest == true;
+    end
+
     -- Pinned quests always come first (within their zone when zone headers are on).
     local pinned, otherPinned = JQT:IsPinned(quest.questID), JQT:IsPinned(otherQuest.questID);
     if pinned ~= otherPinned then return pinned end
@@ -451,6 +471,7 @@ function JQT:Sort()
         zoneOrder[READY_SECTION] = -1; -- first, whatever the quest order
     end
     zoneOrder[TODAY_SECTION] = 1e9; -- last
+    if zoneOrder[AREA_SECTION] then zoneOrder[AREA_SECTION] = -2 end -- first of all
 
     for _, element in pairs(self.questContainers) do
         element:SetOrder(questOrder[element.metadata.quest.questID]);
@@ -575,7 +596,19 @@ function JQT:GetQuestInfo()
         return watched, count(quests), true;
     end
 
-    return QLH:GetWatchedQuests(), QLH:GetQuestCount(), false;
+    local watched = QLH:GetWatchedQuests();
+
+    -- World quests and bonus objectives (Retail and WoW Forever).
+    if self.GetAreaQuests then
+        local ok, area = pcall(self.GetAreaQuests, self);
+        if ok and area then
+            for questID, quest in pairs(area) do
+                if not watched[questID] then watched[questID] = quest end
+            end
+        end
+    end
+
+    return watched, QLH:GetQuestCount(), false;
 end
 
 -- ---------------------------------------------------------------------------
@@ -710,6 +743,12 @@ end
 
 -- What a click on a quest does.
 function JQT:OnQuestClicked(quest, button)
+    -- World quests and bonus objectives aren't in the quest log (AreaQuests.lua).
+    if quest.isAreaQuest and self.OnAreaQuestClicked and button ~= "MiddleButton" then
+        self:OnAreaQuestClicked(quest, button);
+        return;
+    end
+
     if button == "MiddleButton" then
         -- Focus: the quest WoW's built-in arrow and map waypoint point to (Focus.lua).
         self:ToggleFocus(quest);
@@ -792,7 +831,7 @@ function JQT:AddZone(zone, questsInZone)
     local zoneContainer, font;
     local label = self:GetZoneLabel(zone);
     local ready = zone == READY_SECTION;
-    local special = ready or zone == TODAY_SECTION;
+    local special = ready or zone == TODAY_SECTION or zone == AREA_SECTION;
 
     font = self.tracker:Font({
         label = p.ZoneHeaderQuestCount and (label .. " (" .. questsInZone .. ")") or label,

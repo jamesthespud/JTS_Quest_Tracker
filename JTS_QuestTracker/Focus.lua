@@ -18,11 +18,38 @@ local JQT = JTS_QuestTracker;
 local QLH = LibStub("JTSQTQuestLogHelper-1.0");
 local Compat = LibStub("JTSQTCompat-1.0");
 
--- The same icon Forever's own navigation arrow uses, so it always exists in the game.
-local FOCUS_ICON = "|A:Navigation-Tracked-Icon:13:13|a ";
+-- The same icon WoW's own navigation arrow uses. Classic has no such arrow: there, the minimap's
+-- quest arrow.
+local FOCUS_ICON = Compat:HasQuestArrow() and "|A:Navigation-Tracked-Icon:13:13|a "
+    or "|TInterface\\Minimap\\MiniMap-QuestArrow:13:13|t ";
+
+--[[
+    Mainline: WoW's super-tracking (its arrow, map waypoint and highlighted area follow the focus).
+    Classic has no super-tracking, so the focus is kept by us (per character): it still gets its
+    marker, Auto-focus, and a TomTom waypoint if you use TomTom.
+]]
+local ownFocus = {
+    GetSuperTrackedQuestID = function()
+        return JQT.db and JQT.db.char.FocusedQuest or 0;
+    end,
+    SetSuperTrackedQuestID = function(questID)
+        if JQT.db then JQT.db.char.FocusedQuest = (questID and questID ~= 0) and questID or nil end
+    end,
+};
 
 local function superTrack()
-    return C_SuperTrack;
+    if Compat:HasQuestArrow() then return C_SuperTrack end
+    return ownFocus;
+end
+
+-- Classic: forget the focus when that quest leaves the log.
+if not Compat:HasQuestArrow() then
+    QLH:OnQuestUpdated(function(updates)
+        local focused = JQT.db and JQT.db.char.FocusedQuest;
+        if focused and updates[focused] and updates[focused].abandoned then
+            JQT.db.char.FocusedQuest = nil;
+        end
+    end);
 end
 
 -- A focus change waiting for combat to end or the map to close (0 = stop focusing), or nil.
@@ -53,6 +80,14 @@ function JQT:SetFocusedQuest(questID)
     if not api or not api.SetSuperTrackedQuestID then return end
 
     questID = questID or 0;
+
+    -- Our own focus (Classic) has nothing to wait for.
+    if api == ownFocus then
+        api.SetSuperTrackedQuestID(questID);
+        if self.tracker then self:RefreshView() end
+        return true;
+    end
+
     pendingFocus = questID;
 
     local now = Compat:RunWhenMapSafe("focus", function()
@@ -154,14 +189,16 @@ end);
 
 JQT.focusOptions = function()
     return {
-        name = "Quest Focus (map arrow)",
+        name = Compat:HasQuestArrow() and "Quest Focus (map arrow)" or "Quest Focus",
         type = "group",
         inline = true,
         order = 3,
 
         args = {
             desc = {
-                name = "The focused quest is the one WoW's built-in quest helper points you to: the arrow with distance on your screen, its map waypoint and its highlighted area. Focus a quest from its right-click menu or by middle-clicking it.",
+                name = Compat:HasQuestArrow()
+                    and "The focused quest is the one WoW's built-in quest helper points you to: the arrow with distance on your screen, its map waypoint and its highlighted area. Focus a quest from its right-click menu or by middle-clicking it."
+                    or "The focused quest is the one you're working on: it gets a marker in the tracker, and a TomTom waypoint if you use TomTom (Questing > Other Addons). Focus a quest from its right-click menu or by middle-clicking it.",
                 type = "description",
                 fontSize = "medium",
                 order = 1
@@ -183,7 +220,8 @@ JQT.focusOptions = function()
 
             autoFocus = {
                 name = "Auto-focus",
-                desc = "Focuses the quest you just accepted or made progress on, so the arrow follows what you are doing.",
+                desc = Compat:HasQuestArrow() and "Focuses the quest you just accepted or made progress on, so the arrow follows what you are doing."
+                    or "Focuses the quest you just accepted or made progress on.",
                 type = "toggle",
                 width = 1.2,
                 order = 3,

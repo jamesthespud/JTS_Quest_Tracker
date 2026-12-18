@@ -126,5 +126,5 @@ JTS_QuestTrackerLocale.locale['ruRU'] = {
 
     ['SETTINGS_RESET_NAME'] = "Сбросить настройки",
     ['SETTINGS_RESET_DESC'] = "Сброс всех настроек JTS Quest Tracker до значений по умолчанию.",
-    ['SETTINGS_ADVERT_TEXT'] = "|cff33ff99JTS Quest Tracker|r is James's own fork of Butter Quest Tracker, with fixes and updates for WoW Forever. The original Butter Quest Tracker was created by Butter Cookie Kitkat and is used under its MIT license: https://github.com/butter-cookie-kitkat/ButterQuestTracker\n\nThis fork is not made, endorsed or supported by the original author. Please report problems with JTS Quest Tracker to James, not to them."
+    ['SETTINGS_ADVERT_TEXT'] = "|cff33ff99JTS Quest Tracker|r is James's own fork of Butter Quest Tracker, made for WoW Forever, now also on Retail and Classic. The original Butter Quest Tracker was created by Butter Cookie Kitkat and is used under its MIT license: https://github.com/butter-cookie-kitkat/ButterQuestTracker\n\nThis fork is not made, endorsed or supported by the original author. Please report problems with JTS Quest Tracker to James, not to them."
 };

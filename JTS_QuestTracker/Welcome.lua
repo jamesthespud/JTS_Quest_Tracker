@@ -274,6 +274,14 @@ local FEATURES = {
         set = function(v) p().FadeWhenIdle = v; JTS_QuestTracker:UpdateIdleFade() end
     },
 
+    -- 3.0.0
+    {
+        title = "World Quests & Bonus Objectives", group = "Questing", added = "3.0.0",
+        text = "The bonus objectives and world quests around you, and the world quests you track from the map, pinned at the top.",
+        get = function() return p().ShowAreaQuests ~= false end,
+        set = function(v) p().ShowAreaQuests = v; refresh() end
+    },
+
     -- 2.2.0 (ideas from Waltrapalo's fork)
     {
         title = "Minimal Skin", group = "Tracker", added = "2.2.0", newOnly = true,
@@ -309,8 +317,33 @@ local FEATURES = {
     },
 };
 
+-- 3.0: drop what this version of the game can't do, and word the rest for it.
+do
+    local Compat = LibStub("JTSQTCompat-1.0");
+    local unavailable = {
+        ["Mark New Forever Quests"] = not Compat.isForever,
+        ["Hide the Map's Quest Log"] = not Compat.isForever,
+        ["Highlight Quest Objects"] = not Compat:HasInteractHighlight(),
+        ["Quest Icons on Nameplates"] = not Compat:HasNameplateQuestCheck(),
+        ["Move It in Edit Mode"] = not Compat:HasEditMode(),
+        ["World Quests & Bonus Objectives"] = not (Compat.isMainline and type(GetTasksTable) == "function" and type(GetTaskInfo) == "function"),
+    };
+
+    for i = #FEATURES, 1, -1 do
+        local feature = FEATURES[i];
+        if unavailable[feature.title] then
+            table.remove(FEATURES, i);
+        elseif feature.title == "Auto-focus" and not Compat:HasQuestArrow() then
+            feature.text = "The quest you just progressed becomes your focused quest. Middle-click any quest to focus it.";
+        elseif feature.title == "Show Distance" and not Compat:HasBuiltInQuestDistance() then
+            feature.text = "How far away each quest is, like 120 yd, after its name (needs Questie).";
+        end
+    end
+end
+
 -- Extra lines for the "New in" page, per version (things without an on/off switch).
 local NEW_NOTES = {
+    ["3.0.0"] = "|cffffd100Also new:|r JTS Quest Tracker now runs on WoW Forever, Retail, Classic Era, TBC Anniversary and MoP Classic",
     ["2.2.0"] = "|cffffd100Also new:|r the settings have a |cffffffffSearch|r page and a tidier layout (General, Tracking, Questing, Appearance, Alerts & Group, Window)  ·  TomTom waypoints use Questie's location when WoW has none",
     ["2.1.0"] = "|cffffd100Also new:|r a Tracker Scale slider (Window > Position & Size)  ·  rested XP shows as a faint band on the XP bar  ·  hover the header for this session's quests, XP per hour and time to level",
     ["2.0.6"] = "|cffffd100Also new:|r in the Modern skin, objectives follow your objective colour and Colour by Progress (Appearance > Objectives)",

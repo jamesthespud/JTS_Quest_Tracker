@@ -90,9 +90,13 @@ function helper:SetWatched(quest, watched)
     return true;
 end
 
+local lastBlizzardWatchChange; -- GetTime() of the last change the player made in Blizzard's list
+
 -- The *player* (not us) changed tracking through Blizzard's quest log.
 local function onUserWatchChanged(questID, watched)
     if applying or not questID or not QLH:IsShown() then return end
+
+    lastBlizzardWatchChange = GetTime and GetTime();
 
     tracked[questID] = watched;
     mirrored[questID] = watched;
@@ -104,12 +108,7 @@ end
 -- clicks Track in the quest log and that list is full, Blizzard refuses before AddQuestWatch is ever
 -- called, so we wouldn't hear about it. Ours has no limit: track the quest anyway.
 local function isInBlizzardWatchList(questID)
-    local api = C_QuestLog and C_QuestLog.GetQuestWatchType;
-    if not api then return false end
-
-    local ok, watchType = pcall(api, questID);
-
-    return ok and watchType ~= nil;
+    return Compat:IsInBlizzardWatchList(questID) and true or false;
 end
 
 local toldAboutLimit = false;
@@ -121,8 +120,7 @@ local function onQuestLogTrackClicked(questID)
     if isInBlizzardWatchList(questID) or helper:IsWatched(questID) then return end
 
     -- Blizzard only refuses when its list is full; after a removal it has room again.
-    local count = C_QuestLog and C_QuestLog.GetNumQuestWatches and select(2, pcall(C_QuestLog.GetNumQuestWatches));
-    local max = (type(Constants) == "table" and type(Constants.QuestWatchConsts) == "table" and Constants.QuestWatchConsts.MAX_QUEST_WATCHES) or 25;
+    local count, max = Compat:GetNumBlizzardWatches(), Compat:GetBlizzardWatchLimit();
     if type(count) ~= "number" or count < max then return end
 
     -- Refused because WoW's list is full: track it in ours instead.
@@ -131,17 +129,48 @@ local function onQuestLogTrackClicked(questID)
 
     if not toldAboutLimit then
         toldAboutLimit = true;
-        print("|cff33ff99JTS QT:|r WoW's own tracking list is full (25 quests), so it shows an error, but JTS Quest Tracker is tracking this quest anyway. You can track all 40.");
+        print("|cff33ff99JTS QT:|r WoW's own tracking list is full (" .. max .. " quests), so it shows an error, but JTS Quest Tracker is tracking this quest anyway. You can track every quest in your log.");
+    end
+end
+
+--[[
+    Classic: shift-clicking a quest in the QuestLogFrame toggles Blizzard's tracking. When Blizzard
+    refuses (its list is full, or the quest has no objectives) nothing reaches AddQuestWatch, so we
+    toggle ours ourselves. The click handler selects the clicked quest last thing, so the selection
+    tells us which one it was.
+]]
+local function onClassicTitleClicked(button)
+    if not IsShiftKeyDown() or (button and button.isHeader) then return end
+    if lastBlizzardWatchChange and GetTime and lastBlizzardWatchChange == GetTime() then return end -- Blizzard handled it
+
+    local index = GetQuestLogSelection and GetQuestLogSelection();
+    local questID = Compat:GetQuestIDFromLogIndex(index);
+    if not questID or not QLH:GetQuest(questID) then return end
+
+    local watched = not helper:IsWatched(questID);
+    tracked[questID] = watched;
+    notify({ index = index, questID = questID, watched = watched, byUser = true });
+
+    if watched and not toldAboutLimit and Compat:GetNumBlizzardWatches() >= Compat:GetBlizzardWatchLimit() then
+        toldAboutLimit = true;
+        print("|cff33ff99JTS QT:|r WoW's own tracking list is full (" .. Compat:GetBlizzardWatchLimit() .. " quests), so it shows an error, but JTS Quest Tracker is tracking this quest anyway. You can track every quest in your log.");
     end
 end
 
 local trackHooked = false;
 
 local function hookQuestLogTrack()
-    if trackHooked or type(QuestMapQuestOptions_TrackQuest) ~= "function" then return end
-    trackHooked = true;
+    if trackHooked then return end
 
-    hooksecurefunc("QuestMapQuestOptions_TrackQuest", onQuestLogTrackClicked);
+    if Compat.isMainline then
+        if type(QuestMapQuestOptions_TrackQuest) ~= "function" then return end
+        trackHooked = true;
+        hooksecurefunc("QuestMapQuestOptions_TrackQuest", onQuestLogTrackClicked);
+    else
+        if type(QuestLogTitleButton_OnClick) ~= "function" then return end
+        trackHooked = true;
+        hooksecurefunc("QuestLogTitleButton_OnClick", onClassicTitleClicked);
+    end
 end
 
 local installed = false;
@@ -156,9 +185,15 @@ function helper:BypassWatchLimit(initialTrackedQuests)
     if installed then return end
     installed = true;
 
-    if C_QuestLog then
-        pcall(hooksecurefunc, C_QuestLog, "AddQuestWatch", function(questID) onUserWatchChanged(questID, true) end);
-        pcall(hooksecurefunc, C_QuestLog, "RemoveQuestWatch", function(questID) onUserWatchChanged(questID, false) end);
+    if Compat.isMainline then
+        if C_QuestLog then
+            pcall(hooksecurefunc, C_QuestLog, "AddQuestWatch", function(questID) onUserWatchChanged(questID, true) end);
+            pcall(hooksecurefunc, C_QuestLog, "RemoveQuestWatch", function(questID) onUserWatchChanged(questID, false) end);
+        end
+    else
+        -- Classic's watch functions take the quest's place in the log.
+        pcall(hooksecurefunc, "AddQuestWatch", function(index) onUserWatchChanged(Compat:GetQuestIDFromLogIndex(index), true) end);
+        pcall(hooksecurefunc, "RemoveQuestWatch", function(index) onUserWatchChanged(Compat:GetQuestIDFromLogIndex(index), false) end);
     end
 
     -- The quest log's Track button (and shift-click), for when WoW's own list is full.

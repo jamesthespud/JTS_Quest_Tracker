@@ -242,3 +242,6 @@ JQT.editModeOptions = function()
         },
     };
 end
+
+-- Hidden where the game has no Edit Mode.
+if not LibStub("JTSQTCompat-1.0"):HasEditMode() then JQT.editModeOptions = nil end

@@ -2,12 +2,14 @@
 
 # 📜 JTS Quest Tracker
 
-**A clean, modern quest tracker for WoW Forever.**<br>
+**A clean, modern quest tracker for WoW Forever, Retail and Classic.**<br>
 Replaces Blizzard's tracker with a tidy list you control: what it shows, how it's sorted, how it looks and where it sits.
 
 [![Latest release](https://img.shields.io/github/v/release/jamesthespud/JTS_Quest_Tracker?label=release&color=33cc88)](https://github.com/jamesthespud/JTS_Quest_Tracker/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/jamesthespud/JTS_Quest_Tracker/total?color=4a90d9)](https://github.com/jamesthespud/JTS_Quest_Tracker/releases)
 ![WoW Forever](https://img.shields.io/badge/WoW-Forever-f8b700)
+![Retail](https://img.shields.io/badge/WoW-Retail-c69b6d)
+![Classic](https://img.shields.io/badge/WoW-Classic%20%C2%B7%20TBC%20%C2%B7%20MoP-3fa7d6)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
 **[⬇️ Download](https://github.com/jamesthespud/JTS_Quest_Tracker/releases/latest)** &nbsp;·&nbsp; **[🐞 Report a bug](https://github.com/jamesthespud/JTS_Quest_Tracker/issues)** &nbsp;·&nbsp; **[📋 What's changed](#-version-history)**
@@ -18,6 +20,29 @@ Part of the **JTS Suite**
 
 > [!NOTE]
 > JTS Quest Tracker is my own fork of [Butter Quest Tracker](https://github.com/butter-cookie-kitkat/ButterQuestTracker) by Butter Cookie Kitkat, used under its MIT license. It is **not** made, endorsed or supported by Butter Cookie Kitkat, so please report problems here, not to the original author.
+
+## 🌍 New in 3.0: Retail and Classic too
+
+> [!TIP]
+> One download now works on **WoW Forever**, **Retail (Midnight)**, **Classic Era** (with Hardcore and Season of Discovery), **TBC Anniversary** and **MoP Classic**. The settings and welcome screen only show what your version of the game can do.
+
+<details>
+<summary><b>What works where</b></summary>
+
+| Feature | Forever | Retail | Classic versions |
+| --- | :---: | :---: | :---: |
+| Tracker, skins, sorting, filters, zones, pinned quests, drag to reorder | ✅ | ✅ | ✅ |
+| Quest item buttons, hotkey, rewards, notes, timers, XP bar, session stats | ✅ | ✅ | ✅ |
+| Party progress, Announce to Party, Share All, Dungeon / Raid Quests Only | ✅ | ✅ | ✅ |
+| World quests and bonus objectives (pinned at the top) | ✅ | ✅ | – |
+| Quest focus | ✅ WoW's arrow | ✅ WoW's arrow | ✅ marker + TomTom |
+| Distance and proximity sorting | ✅ | ✅ | with Questie |
+| Quest icons on nameplates | ✅ | ✅ | – |
+| Highlight Quest Objects | ✅ | ✅ | where the Interact Key exists |
+| Edit Mode | ✅ | ✅ | where the game has it |
+| "New in Forever" ∞ marker, hiding the map's quest log | ✅ | – | – |
+
+</details>
 
 ## ✨ New in 2.2
 
@@ -124,7 +149,7 @@ Part of the **JTS Suite**
 3. Start the game and type `/jtsqt` for the settings.
 
 > [!IMPORTANT]
-> **WoW Forever only** for now. Run one quest tracker at a time: if Butter Quest Tracker is also installed, disable it.
+> The same download works on WoW Forever, Retail, Classic Era, TBC Anniversary and MoP Classic: the game picks it up by itself. Run one quest tracker at a time: if Butter Quest Tracker or another quest tracker is also installed, disable it.
 
 <details>
 <summary><b>⌨️ Commands and clicks</b></summary>
@@ -169,13 +194,15 @@ Part of the **JTS Suite**
 
 ## 💡 Good to know
 
-- For now the world map opens **without its quest log panel**: with the tracker running, the zones in the map's quest log won't fold. The arrow at the bottom of the map still opens it, or turn this off in **Questing > World Map**.
+- **WoW Forever:** for now the world map opens **without its quest log panel**: with the tracker running, the zones in the map's quest log won't fold. The arrow at the bottom of the map still opens it, or turn this off in **Questing > World Map**.
 - The game doesn't let addons move secure buttons in combat, so quest item button changes made in a fight show up when it ends.
+- **Classic versions:** quests in zones you've folded in the quest log are still tracked. Track as many quests as you like: WoW's own limit (5 before Wrath) doesn't apply to JTS Quest Tracker.
+- On WoW Forever only, the map opens without its quest log panel (see above). Other versions keep it.
 
 ## 🐞 Found a bug?
 
 Open an **[issue](https://github.com/jamesthespud/JTS_Quest_Tracker/issues)** (or post on CurseForge) with:
-- the output of `/jtsqt status`
+- the output of `/jtsqt status` (it also says which version of WoW you're on)
 - the full text of any Lua error (BugSack / BugGrabber capture these)
 - what you were doing when it happened
 
@@ -195,6 +222,11 @@ Open an **[issue](https://github.com/jamesthespud/JTS_Quest_Tracker/issues)** (o
 <details>
 <summary><b>Show all versions</b></summary>
 
+- **3.0.0** Retail and Classic: one download for WoW Forever, Retail (Midnight), Classic Era (with Hardcore and
+  Season of Discovery), TBC Anniversary and MoP Classic. The settings and welcome screen only show what
+  your version can do. World quests and bonus objectives (the ones around you and the ones you track from the
+  map) join the tracker, pinned at the top by default. New installs start with the tracker locked. On Classic, quest focus is kept by the tracker (with a TomTom waypoint if you use TomTom),
+  distances come from Questie, and quests in folded quest log zones are still tracked.
 - **2.2.1** Welcome screen: the line under the title and the credit line fit inside the window again, and the
   "Also new" notes on the New page wrap under the checkboxes instead of running over them.
 - **2.2.0** Settings search: a Search page at the top finds any setting by name. The settings are regrouped into

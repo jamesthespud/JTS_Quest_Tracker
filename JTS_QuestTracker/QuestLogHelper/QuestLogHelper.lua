@@ -216,8 +216,8 @@ end
 
 
 function helper:Refresh()
-    -- Hands off the quest log while it is open (Compat:IsQuestLogOpen): read it once it closes.
-    if quests and Compat:IsQuestLogOpen() then
+    -- Hands off the quest log while it is open (Compat:ShouldDeferQuestLogReads): read it once it closes.
+    if quests and Compat:ShouldDeferQuestLogReads() then
         deferredUntilMapCloses = true;
         return quests;
     end
@@ -313,24 +313,63 @@ function helper:GetWatchedQuests()
 end
 
 -- ---------------------------------------------------------------------------
--- The quest log window (on WoW Forever it lives inside the world map)
+-- The quest log window (mainline: inside the world map; classic: the QuestLogFrame window)
 -- ---------------------------------------------------------------------------
 
 function helper:IsShown()
-    return WorldMapFrame ~= nil and WorldMapFrame:IsShown();
+    return Compat:IsQuestLogOpen();
+end
+
+-- Classic: select the quest in the QuestLogFrame and scroll it into view.
+local function showInClassicLog(index)
+    if type(QuestLog_SetSelection) == "function" then
+        pcall(QuestLog_SetSelection, index);
+    else
+        pcall(SelectQuestLogEntry, index);
+    end
+
+    -- Classic Era / TBC list (a faux scroll frame): bring the row into view.
+    local scroll = _G.QuestLogListScrollFrame;
+    local bar = scroll and scroll.ScrollBar;
+    if bar and bar.GetValueStep and bar.SetValue then
+        pcall(function()
+            local step = bar:GetValueStep();
+            if step and step > 0 then bar:SetValue(math.max(0, (index - 3) * step)) end
+        end);
+    end
+
+    if type(QuestLog_Update) == "function" then pcall(QuestLog_Update) end
 end
 
 -- Opens the quest log on the given quest, or closes it if that quest is already showing.
 function helper:ToggleQuest(questID)
-    if not questID or not WorldMapFrame then return false end
+    if not questID then return false end
 
-    local selected = C_QuestLog and C_QuestLog.GetSelectedQuest and C_QuestLog.GetSelectedQuest();
+    local frame = Compat:GetQuestLogFrame();
+    if not frame then return false end
 
-    if self:IsShown() and selected == questID then
-        HideUIPanel(WorldMapFrame);
-    elseif type(QuestMapFrame_OpenToQuestDetails) == "function" then
-        pcall(QuestMapFrame_OpenToQuestDetails, questID);
+    if Compat.isMainline then
+        local selected = C_QuestLog and C_QuestLog.GetSelectedQuest and C_QuestLog.GetSelectedQuest();
+
+        if self:IsShown() and selected == questID then
+            HideUIPanel(frame);
+        elseif type(QuestMapFrame_OpenToQuestDetails) == "function" then
+            pcall(QuestMapFrame_OpenToQuestDetails, questID);
+        end
+
+        return true;
     end
+
+    local index = Compat:GetLogIndex(questID);
+    local selected = GetQuestLogSelection and GetQuestLogSelection();
+
+    if self:IsShown() and index and selected == index then
+        HideUIPanel(frame);
+        return true;
+    end
+
+    if not frame:IsShown() then ShowUIPanel(frame) end
+    if index then showInClassicLog(index) end
 
     return true;
 end
@@ -338,6 +377,15 @@ end
 -- The game often fires QUEST_LOG_UPDATE several times in a row (4 times for a single kill, and often
 -- when nothing quest related changed at all). Read the log once, on the next frame, for the whole burst.
 local refreshScheduled = false;
+
+-- Classic: a quest accepted into a zone that is folded in the quest log isn't listed. Read the whole
+-- log (opening folded zones for a moment) next time.
+if Compat.isClassic then
+    AceEvent.RegisterEvent(helper, "QUEST_ACCEPTED", function(_, arg1, arg2)
+        local questID = (type(arg2) == "number" and arg2 > 0) and arg2 or nil;
+        if not questID or not Compat:GetLogIndex(questID) then Compat:WantFullQuestLogRead() end
+    end);
+end
 
 AceEvent.RegisterEvent(helper, "QUEST_LOG_UPDATE", function()
     if refreshScheduled then return end

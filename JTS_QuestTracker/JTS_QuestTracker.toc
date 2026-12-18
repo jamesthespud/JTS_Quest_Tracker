@@ -1,10 +1,10 @@
-## Interface: 16001, 120007
+## Interface: 16001, 120105, 50504, 20506, 11509
 ## Title: |cff33ff99JTS Quest Tracker|r
-## Notes: A clean, customizable quest tracker for WoW Forever. James's own fork of Butter Quest Tracker (by Butter Cookie Kitkat, MIT license) with fixes and new features. Not affiliated with the original author.
+## Notes: A clean, customizable quest tracker for WoW Forever, Retail and Classic. James's own fork of Butter Quest Tracker (by Butter Cookie Kitkat, MIT license) with fixes and new features. Not affiliated with the original author.
 ## Author: James
 ## Category: JTS Suite
 ## X-Suite: JTS Suite
-## Version: 2.2.1
+## Version: 3.0.0-beta2
 ## X-Based-On: Butter Quest Tracker by Butter Cookie Kitkat (MIT) - https://github.com/butter-cookie-kitkat/ButterQuestTracker
 ## X-License: MIT
 ## OptionalDeps: Ace3, Questie
@@ -52,4 +52,5 @@ XPBar.lua
 QuestItemKey.lua
 MapQuestLog.lua
 TurnedInToday.lua
+AreaQuests.lua
 EditMode.lua
