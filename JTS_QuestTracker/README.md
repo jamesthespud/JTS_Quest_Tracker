@@ -24,6 +24,8 @@ Part of the **JTS Suite**
 ## 🌍 New in 3.0: Retail and Classic too
 
 > [!TIP]
+> **3.0 is in beta:** grab it from [Releases](https://github.com/jamesthespud/JTS_Quest_Tracker/releases) (marked Pre-release) and please report anything odd.
+>
 > One download now works on **WoW Forever**, **Retail (Midnight)**, **Classic Era** (with Hardcore and Season of Discovery), **TBC Anniversary** and **MoP Classic**. The settings and welcome screen only show what your version of the game can do.
 
 <details>
@@ -197,7 +199,6 @@ Part of the **JTS Suite**
 - **WoW Forever:** for now the world map opens **without its quest log panel**: with the tracker running, the zones in the map's quest log won't fold. The arrow at the bottom of the map still opens it, or turn this off in **Questing > World Map**.
 - The game doesn't let addons move secure buttons in combat, so quest item button changes made in a fight show up when it ends.
 - **Classic versions:** quests in zones you've folded in the quest log are still tracked. Track as many quests as you like: WoW's own limit (5 before Wrath) doesn't apply to JTS Quest Tracker.
-- On WoW Forever only, the map opens without its quest log panel (see above). Other versions keep it.
 
 ## 🐞 Found a bug?
 
@@ -222,7 +223,7 @@ Open an **[issue](https://github.com/jamesthespud/JTS_Quest_Tracker/issues)** (o
 <details>
 <summary><b>Show all versions</b></summary>
 
-- **3.0.0** Retail and Classic: one download for WoW Forever, Retail (Midnight), Classic Era (with Hardcore and
+- **3.0.0** (beta) Retail and Classic: one download for WoW Forever, Retail (Midnight), Classic Era (with Hardcore and
   Season of Discovery), TBC Anniversary and MoP Classic. The settings and welcome screen only show what
   your version can do. World quests and bonus objectives (the ones around you and the ones you track from the
   map) join the tracker, pinned at the top by default. New installs start with the tracker locked. On Classic, quest focus is kept by the tracker (with a TomTom waypoint if you use TomTom),
