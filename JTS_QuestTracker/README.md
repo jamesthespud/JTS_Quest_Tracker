@@ -24,8 +24,6 @@ Part of the **JTS Suite**
 ## 🌍 New in 3.0: Retail and Classic too
 
 > [!TIP]
-> **3.0 is in beta:** grab it from [Releases](https://github.com/jamesthespud/JTS_Quest_Tracker/releases) (marked Pre-release) and please report anything odd.
->
 > One download now works on **WoW Forever**, **Retail (Midnight)**, **Classic Era** (with Hardcore and Season of Discovery), **TBC Anniversary** and **MoP Classic**. The settings and welcome screen only show what your version of the game can do.
 
 <details>
@@ -223,7 +221,7 @@ Open an **[issue](https://github.com/jamesthespud/JTS_Quest_Tracker/issues)** (o
 <details>
 <summary><b>Show all versions</b></summary>
 
-- **3.0.0** (beta) Retail and Classic: one download for WoW Forever, Retail (Midnight), Classic Era (with Hardcore and
+- **3.0.0** Retail and Classic: one download for WoW Forever, Retail (Midnight), Classic Era (with Hardcore and
   Season of Discovery), TBC Anniversary and MoP Classic. The settings and welcome screen only show what
   your version can do. World quests and bonus objectives (the ones around you and the ones you track from the
   map) join the tracker, pinned at the top by default. New installs start with the tracker locked. On Classic, quest focus is kept by the tracker (with a TomTom waypoint if you use TomTom),
