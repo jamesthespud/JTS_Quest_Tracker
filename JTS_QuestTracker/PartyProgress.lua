@@ -308,6 +308,8 @@ local function receive(message, sender)
             syncParts[sender] = id;
         end
 
+        member.synced = true; -- we know their whole quest log, so we know what they're missing
+
         storeEntries(member, list);
     elseif kind == "U" then
         storeEntries(member, body);
@@ -357,6 +359,35 @@ function JQT:GetPartyProgress(questID)
     table.sort(list, function(a, b) return a.name < b.name end);
 
     return list;
+end
+
+-- Names of group members (who run JTS Quest Tracker, so we know their quest log) who don't have
+-- this quest, sorted. Players without the addon can't be known, so they're never listed.
+function JQT:GetPartyMissing(questID)
+    local list = {};
+
+    if not enabled() or not questID or questID <= 0 then return list end
+
+    local names = groupNames();
+    for sender, member in pairs(members) do
+        local stillHere = names[sender] or names[shortName(sender)];
+        if member.synced and stillHere and not member.quests[questID] then
+            list[#list + 1] = member.name;
+        end
+    end
+
+    table.sort(list);
+
+    return list;
+end
+
+-- "Mike", "Mike and Anna", "Mike, Anna and Joe", "4 group members"
+function JQT:FormatNameList(names)
+    if #names == 0 then return "" end
+    if #names == 1 then return names[1] end
+    if #names > 3 then return #names .. " group members" end
+
+    return table.concat(names, ", ", 1, #names - 1) .. " and " .. names[#names];
 end
 
 function JQT:FormatPartyProgress(progress)
@@ -454,6 +485,16 @@ table.insert(JQT.tooltipExtras, function(self, quest, tooltip)
     for _, other in ipairs(others) do
         tooltip:AddDoubleLine(other.name, self:FormatPartyProgress(other.progress), H.r, H.g, H.b, H.r, H.g, H.b);
     end
+end);
+
+-- Tooltip: who in the group doesn't have it yet (and could take it if you share it).
+table.insert(JQT.tooltipExtras, function(self, quest, tooltip)
+    local missing = quest.sampleMissing or self:GetPartyMissing(quest.questID);
+    if #missing == 0 then return end
+
+    local G = GRAY_FONT_COLOR or { r = 0.6, g = 0.6, b = 0.6 };
+    tooltip:AddLine(" ");
+    tooltip:AddLine("Not on this quest: " .. table.concat(missing, ", "), G.r, G.g, G.b, true);
 end);
 
 -- ---------------------------------------------------------------------------

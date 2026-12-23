@@ -198,7 +198,8 @@ local function mainlineEntries()
                 isHeader = info.isHeader and true or false,
                 questID = questID,
                 completed = isQuest and try(Q("IsComplete"), questID) and true or false,
-                failed = isQuest and try(Q("IsFailed"), questID) and true or false
+                failed = isQuest and try(Q("IsFailed"), questID) and true or false,
+                frequency = info.frequency
             };
         end
     end
@@ -223,8 +224,8 @@ function Compat:WantFullQuestLogRead()
 end
 
 local function classicRow(index)
-    local title, level, tag, isHeader, isCollapsed, isComplete, _, questID = try(_G.GetQuestLogTitle, index);
-    return title, level, tag, isHeader, isCollapsed, isComplete, questID;
+    local title, level, tag, isHeader, isCollapsed, isComplete, frequency, questID = try(_G.GetQuestLogTitle, index);
+    return title, level, tag, isHeader, isCollapsed, isComplete, questID, frequency;
 end
 
 local function forEachRow(fn)
@@ -232,6 +233,8 @@ local function forEachRow(fn)
         fn(index, classicRow(index));
     end
 end
+
+local frequencyOf = {}; -- questID -> daily / weekly flag from the log, for quests under folded zones
 
 local function classicEntries(self)
     -- Open folded zones (from the bottom, so the rows above keep their places), read, fold them again.
@@ -277,6 +280,7 @@ local function classicEntries(self)
                     tag = tagOf[questID],
                     completed = done and stateOf[questID] ~= -1,
                     failed = stateOf[questID] == -1,
+                    frequency = frequencyOf[questID],
                     folded = true
                 };
             end
@@ -285,7 +289,7 @@ local function classicEntries(self)
 
     local foldedNow = {};
 
-    forEachRow(function(index, title, level, tag, isHeader, isCollapsed, isComplete, questID)
+    forEachRow(function(index, title, level, tag, isHeader, isCollapsed, isComplete, questID, frequency)
         if isHeader then
             header, headerRow = title, index;
             entries[#entries + 1] = { index = index, title = title or "", level = 0, isHeader = true };
@@ -296,6 +300,7 @@ local function classicEntries(self)
         elseif questID and questID ~= 0 then
             zoneOf[questID], tagOf[questID], levelOf[questID] = header, tag, level;
             stateOf[questID] = tonumber(isComplete) or (isComplete == true and 1) or nil;
+            frequencyOf[questID] = frequency;
 
             entries[#entries + 1] = {
                 index = index,
@@ -305,7 +310,8 @@ local function classicEntries(self)
                 questID = questID,
                 tag = tag,
                 completed = isComplete == 1 or isComplete == true,
-                failed = isComplete == -1
+                failed = isComplete == -1,
+                frequency = frequency
             };
         end
     end);
@@ -443,6 +449,16 @@ function Compat:AbandonQuest(questID)
         try(_G.SetAbandonQuest);
         try(_G.AbandonQuest);
     end
+end
+
+-- Puts a link into the chat box. ChatEdit_InsertLink is only kept as a deprecated name now.
+function Compat:InsertChatLink(link)
+    if type(link) ~= "string" or link == "" then return false end
+
+    local util = _G.ChatFrameUtil;
+    local insert = (type(util) == "table" and util.InsertLink) or _G.ChatEdit_InsertLink;
+
+    return try(insert, link) and true or false;
 end
 
 function Compat:GetQuestChatLink(quest)
@@ -836,6 +852,34 @@ function Compat:GetQuestTimeLeft(questID)
             return tonumber(seconds);
         end
     end
+end
+
+-- ---------------------------------------------------------------------------
+-- Daily and weekly quests
+-- ---------------------------------------------------------------------------
+
+-- "daily", "weekly" or nil, from the quest log's frequency value (Enum.QuestFrequency on mainline:
+-- 1 daily, 2 weekly; classic: 1 or true for daily, 2 for weekly).
+function Compat:GetQuestReset(frequency)
+    if frequency == 1 or frequency == true then return "daily" end
+    if frequency == 2 then return "weekly" end
+    return nil;
+end
+
+-- Seconds until the daily or weekly reset, or nil when the game can't say.
+function Compat:GetSecondsUntilReset(kind)
+    local api = _G.C_DateAndTime;
+    local seconds;
+
+    if kind == "daily" then
+        seconds = try(api and api.GetSecondsUntilDailyReset) or try(_G.GetQuestResetTime);
+    elseif kind == "weekly" then
+        seconds = try(api and api.GetSecondsUntilWeeklyReset);
+    end
+
+    seconds = tonumber(seconds);
+
+    return seconds and seconds > 0 and seconds or nil;
 end
 
 -- ---------------------------------------------------------------------------

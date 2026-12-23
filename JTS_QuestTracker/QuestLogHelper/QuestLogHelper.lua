@@ -175,6 +175,7 @@ local function doRefresh(self)
             quest.index = entry.index;
             quest.completed = entry.completed;
             quest.failed = entry.failed;
+            quest.reset = Compat:GetQuestReset(entry.frequency); -- "daily", "weekly" or nil
             quest.difficulty = self:GetDifficulty(entry.level);
             quest.objectives = getObjectives(questID);
 

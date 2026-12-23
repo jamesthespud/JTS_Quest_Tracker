@@ -8,6 +8,14 @@ Part of the **JTS Suite**.
 
 ---
 
+## ✨ New in 3.1
+
+- **More of Retail's tracker:** Delves and scenarios, tracked achievements, tracked recipes and Traveler's Log activities, pinned at the top with your world quests
+- **Share with whoever's missing it:** the quest menu and tooltip say who in your group doesn't have a quest, and the header menu can share just those
+- **Point to the turn-in when done** (optional): a finished quest leads you to where you hand it in
+- **Daily & weekly reset timers** under daily and weekly quests
+- **`/jtsqt bug`** opens a bug report that's ready to copy
+
 ## 🌍 New in 3.0: Retail and Classic too
 
 One download now works on **WoW Forever**, **Retail (Midnight)**, **Classic Era** (with Hardcore and Season of Discovery), **TBC Anniversary** and **MoP Classic**. The game picks the right version by itself.
@@ -26,6 +34,7 @@ The settings and the welcome screen only show what your version of the game can 
 | Quest item buttons, hotkey, rewards, notes, timers, XP bar, session stats | ✅ | ✅ | ✅ |
 | Party progress, Announce to Party, Share All, Dungeon / Raid Quests Only | ✅ | ✅ | ✅ |
 | World quests and bonus objectives | ✅ | ✅ | – |
+| Scenarios & Delves, tracked achievements, recipes, Traveler's Log | where the game has them | ✅ | – |
 | Quest focus | ✅ WoW's arrow | ✅ WoW's arrow | ✅ marker + TomTom |
 | Distance and proximity sorting | ✅ | ✅ | with Questie |
 | Quest icons on nameplates | ✅ | ✅ | – |

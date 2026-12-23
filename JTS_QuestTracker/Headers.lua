@@ -42,6 +42,7 @@ local function questZones()
     if JQT.GetQuestSection then zones["\001ready"] = true end
     if JQT.TODAY_SECTION then zones[JQT.TODAY_SECTION] = true end
     if JQT.AREA_SECTION then zones[JQT.AREA_SECTION] = true end
+    for section in pairs(JQT.SECTION_LABELS or {}) do zones[section] = true end
 
     return zones;
 end
@@ -143,11 +144,13 @@ end
 local SHARE_GAP = 3;
 local shareTicker;
 
-local function shareableQuests(zone)
+-- missingOnly: only quests someone in the group doesn't have (party progress knows their logs).
+local function shareableQuests(zone, missingOnly)
     local list = {};
 
     for questID, quest in pairs(QLH:GetQuests()) do
-        if (not zone or quest.zone == zone) and not quest.failed and Compat:IsQuestPushable(questID) then
+        local wanted = not missingOnly or (JQT.GetPartyMissing and #JQT:GetPartyMissing(questID) > 0);
+        if wanted and (not zone or quest.zone == zone) and not quest.failed and Compat:IsQuestPushable(questID) then
             list[#list + 1] = quest;
         end
     end
@@ -171,8 +174,15 @@ function JQT:StopSharingQuests()
     end
 end
 
+-- How many of your quests someone in the group doesn't have (and you could share).
+function JQT:CountQuestsGroupIsMissing()
+    if not inGroup() then return 0 end
+    return #shareableQuests(nil, true);
+end
+
 -- zone: only the quests under that zone header; nil for your whole quest log.
-function JQT:ShareQuests(zone)
+-- missingOnly: only the quests someone in the group doesn't have.
+function JQT:ShareQuests(zone, missingOnly)
     if not inGroup() then
         say("You need to be in a group to share quests.");
         return;
@@ -183,10 +193,14 @@ function JQT:ShareQuests(zone)
         return;
     end
 
-    local list = shareableQuests(zone);
+    local list = shareableQuests(zone, missingOnly);
 
     if #list == 0 then
-        say(zone and ("None of your quests in " .. zone .. " can be shared.") or "None of your quests can be shared.");
+        if missingOnly then
+            say("Your group already has every quest you could share (as far as JTS Quest Tracker can tell).");
+        else
+            say(zone and ("None of your quests in " .. zone .. " can be shared.") or "None of your quests can be shared.");
+        end
         return;
     end
 
@@ -356,6 +370,13 @@ function JQT:ShowTrackerMenu()
 
         enable(root:CreateButton("Share All Quests", function() JQT:ShareQuests() end),
             inGroup() and not JQT:IsSharingQuests());
+
+        -- Only the ones someone in the group is missing (they need JTS Quest Tracker for us to know).
+        local missing = JQT:CountQuestsGroupIsMissing();
+        if missing > 0 then
+            enable(root:CreateButton("Share What Your Group Is Missing (" .. missing .. ")", function() JQT:ShareQuests(nil, true) end),
+                not JQT:IsSharingQuests());
+        end
 
         -- Grey and failed quests (LogCleanup.lua), with how many there are.
         if JQT.GetCleanupQuests then

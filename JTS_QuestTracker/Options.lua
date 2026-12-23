@@ -293,7 +293,14 @@ end
 
 local function questingCategory()
     return Category("Questing", 3, {
-        focusGroup = Built(JQT.focusOptions),
+        focusGroup = (function()
+            local group = Built(JQT.focusOptions);
+            -- Point to the Turn-in When Done (TurnInWaypoint.lua).
+            if group and JQT.turnInWaypointOptions then
+                for key, option in pairs(JQT.turnInWaypointOptions()) do group.args[key] = option end
+            end
+            return group;
+        end)(),
         questItemsGroup = ButtonsGroup("questItems"),
         itemKeyGroup = ButtonsGroup("itemKey"),
         autoQuestGroup = Built(JQT.autoQuestOptions),
@@ -428,7 +435,7 @@ local function appearanceCategory()
             fadeCompleted = O{ name = "Fade Finished Objectives",
                 desc = "Shows objectives you have already finished dimmer, so the ones still to do stand out.",
                 arg = "FadeCompletedObjectives", type = "toggle", width = 1.4, set = SetAndRefreshView },
-        }, Extra("timerOptions")),
+        }, Extra("timerOptions", "resetTimerOptions")),
     });
 end
 
@@ -573,6 +580,8 @@ end
 
 local function advancedCategory()
     return Category(L('SETTINGS_ADVANCED_TAB'), 2000, {
+        bugReportGroup = JQT.bugReportOptions and Group("Found a Bug?", {}, Extra("bugReportOptions")) or nil,
+
         localeGroup = Group(L('SETTINGS_LOCALE_HEADER'), {
             locale = O{ name = L('SETTINGS_LOCALE_NAME'), type = "select", style = "dropdown",
                 values = { enUS = "English", ruRU = "русский", zhCN = "简体中文" },
@@ -864,6 +873,8 @@ SlashCmdList['JTS_QUESTTRACKER'] = function(command)
         JQT:ExpandAll();
     elseif command == "share" then
         JQT:ShareQuests();
+    elseif command == "bug" or command == "report" then
+        JQT:ShowBugReport();
     elseif command == "cleanup" then
         JQT:CleanUpQuestLog();
     elseif command == "minimap" then
@@ -872,6 +883,6 @@ SlashCmdList['JTS_QUESTTRACKER'] = function(command)
         JQT:UpdateMinimapButton();
         say(icon.hide and "Minimap button hidden." or "Minimap button shown.");
     else
-        say("Usage: /jtsqt [options | welcome | toggle | show | hide | collapse | expand | share | cleanup | minimap | reset | status]");
+        say("Usage: /jtsqt [options | welcome | toggle | show | hide | collapse | expand | share | cleanup | minimap | reset | status | bug]");
     end
 end

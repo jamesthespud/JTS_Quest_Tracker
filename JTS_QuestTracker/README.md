@@ -21,6 +21,15 @@ Part of the **JTS Suite**
 > [!NOTE]
 > JTS Quest Tracker is my own fork of [Butter Quest Tracker](https://github.com/butter-cookie-kitkat/ButterQuestTracker) by Butter Cookie Kitkat, used under its MIT license. It is **not** made, endorsed or supported by Butter Cookie Kitkat, so please report problems here, not to the original author.
 
+## ✨ New in 3.1
+
+> [!TIP]
+> - 🏰 **More of Retail's tracker:** Delves and scenarios, tracked achievements, tracked recipes and Traveler's Log activities, pinned at the top with your world quests
+> - 🤝 **Share with whoever's missing it:** the quest menu and tooltip say who in your group doesn't have a quest, and the header menu shares just those
+> - 📍 **Point to the turn-in when done** (optional): a finished quest leads you to where you hand it in
+> - ⏰ **Daily & weekly reset timers** under daily and weekly quests
+> - 🐞 **`/jtsqt bug`** opens a bug report that's ready to copy
+
 ## 🌍 New in 3.0: Retail and Classic too
 
 > [!TIP]
@@ -35,6 +44,8 @@ Part of the **JTS Suite**
 | Quest item buttons, hotkey, rewards, notes, timers, XP bar, session stats | ✅ | ✅ | ✅ |
 | Party progress, Announce to Party, Share All, Dungeon / Raid Quests Only | ✅ | ✅ | ✅ |
 | World quests and bonus objectives (pinned at the top) | ✅ | ✅ | – |
+| Scenarios & Delves, tracked achievements, recipes, Traveler's Log | where the game has them | ✅ | – |
+| Share with whoever's missing it, reset timers, point to the turn-in, `/jtsqt bug` | ✅ | ✅ | ✅ (turn-in: with TomTom) |
 | Quest focus | ✅ WoW's arrow | ✅ WoW's arrow | ✅ marker + TomTom |
 | Distance and proximity sorting | ✅ | ✅ | with Questie |
 | Quest icons on nameplates | ✅ | ✅ | – |
@@ -164,6 +175,7 @@ Part of the **JTS Suite**
 | `/jtsqt cleanup` | Abandon your grey and failed quests (lists them and asks first) |
 | `/jtsqt minimap` | Show or hide the minimap button |
 | `/jtsqt status` | Print which game APIs were found (include this in bug reports) |
+| `/jtsqt bug` | Open a bug report with your version, game, recent errors and settings, ready to copy |
 | `/jtsqt reset` | Clear your manual track and untrack choices |
 | Click the header | Fold or open the tracker |
 | Right-click the header | Collapse All, Expand All, Share All Quests, Clean Up Quest Log, Hide, Settings |
@@ -200,10 +212,7 @@ Part of the **JTS Suite**
 
 ## 🐞 Found a bug?
 
-Open an **[issue](https://github.com/jamesthespud/JTS_Quest_Tracker/issues)** (or post on CurseForge) with:
-- the output of `/jtsqt status` (it also says which version of WoW you're on)
-- the full text of any Lua error (BugSack / BugGrabber capture these)
-- what you were doing when it happened
+Type **`/jtsqt bug`** in game: it opens a report with your version, game, recent errors and settings, already selected. Press Ctrl+C, then open an **[issue](https://github.com/jamesthespud/JTS_Quest_Tracker/issues)** (or post on CurseForge), paste it, and say what you were doing when it happened.
 
 <details>
 <summary><b>🛠️ For developers</b></summary>
@@ -221,6 +230,9 @@ Open an **[issue](https://github.com/jamesthespud/JTS_Quest_Tracker/issues)** (o
 <details>
 <summary><b>Show all versions</b></summary>
 
+- **3.1.0** More of Retail's tracker (scenarios and Delves, tracked achievements, recipes and Traveler's Log activities),
+  share with whoever's missing a quest, an optional waypoint to the turn-in when a quest is done, daily and weekly reset
+  timers, and `/jtsqt bug` for a copyable bug report.
 - **3.0.0** Retail and Classic: one download for WoW Forever, Retail (Midnight), Classic Era (with Hardcore and
   Season of Discovery), TBC Anniversary and MoP Classic. The settings and welcome screen only show what
   your version can do. World quests and bonus objectives (the ones around you and the ones you track from the

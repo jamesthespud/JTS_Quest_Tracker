@@ -198,8 +198,8 @@ local function createButton(i)
     -- secure button call button:linkitem() rather than using the item.
     button:SetAttribute("shift-type*", "linkitem");
     button.linkitem = function(self)
-        if self.link and type(ChatEdit_InsertLink) == "function" then
-            ChatEdit_InsertLink(self.link);
+        if self.link then
+            LibStub("JTSQTCompat-1.0"):InsertChatLink(self.link);
         end
     end;
 

@@ -37,7 +37,7 @@ end
 
 -- Pinned at the top (their own section with zone headers on, or simply first without).
 function JQT:PinsAreaQuests()
-    return enabled() and self.db.profile.PinAreaQuests ~= false;
+    return AVAILABLE and self.db ~= nil and self.db.profile.PinAreaQuests ~= false;
 end
 
 -- ---------------------------------------------------------------------------
@@ -110,6 +110,10 @@ local function build(questID, trackedWorldQuest, taskName)
     quest.completed = try(Q("IsComplete"), questID) and true or false;
     quest.failed = false;
     quest.index = 1e6 + questID; -- not in the quest log; sorts after it in "quest log order"
+    quest.clickHelp = {
+        "Click: show on map   Right-click: menu   Middle-click: focus",
+        trackedWorldQuest and "Shift: stop tracking   Ctrl: link in chat   Alt: Wowhead" or "Ctrl: link in chat   Alt: Wowhead",
+    };
 
     local minutes = quest.isWorldQuest and tonumber((try(C_TaskQuest and C_TaskQuest.GetQuestTimeLeftMinutes, questID)));
     quest.timeLeftMinutes = minutes and minutes > 0 and minutes or nil;
@@ -186,6 +190,11 @@ local function stopTracking(quest)
 end
 
 function JQT:OnAreaQuestClicked(quest, button)
+    -- Scenarios, achievements, recipes and activities bring their own (ExtraObjectives.lua).
+    if quest.OnClick then
+        quest.OnClick(quest, button);
+        return;
+    end
     if button == "RightButton" then
         if not (MenuUtil and MenuUtil.CreateContextMenu) then return end
 
@@ -203,7 +212,7 @@ function JQT:OnAreaQuestClicked(quest, button)
     elseif IsAltKeyDown() then
         self:ShowWowheadPopup(quest.questID);
     elseif IsControlKeyDown() then
-        ChatEdit_InsertLink(Compat:GetQuestChatLink(quest));
+        Compat:InsertChatLink(Compat:GetQuestChatLink(quest));
     else
         openMap(quest);
     end
@@ -238,6 +247,7 @@ end
 local pendingRedraw = false;
 
 local function maybeRedraw()
+    if not JQT.GetAreaQuests then return end
     if pendingRedraw then return end
     pendingRedraw = true;
 
@@ -251,6 +261,11 @@ local function maybeRedraw()
             JQT:RefreshView();
         end
     end);
+end
+
+-- Other files whose entries join the same sections ask for a redraw this way (ExtraObjectives.lua).
+function JQT:RequestAreaRedraw()
+    maybeRedraw();
 end
 
 if AVAILABLE then
@@ -270,28 +285,34 @@ if AVAILABLE then
 end
 
 -- ---------------------------------------------------------------------------
--- Options (Tracking > World Quests & Bonus Objectives)
+-- Options (Tracking > World Quests & More)
 -- ---------------------------------------------------------------------------
 
 JQT.areaQuestOptions = AVAILABLE and function()
     local function set(info, value) JQT.db.profile[info.arg] = value; lastSignature = nil; JQT:RefreshView() end
 
-    return {
-        name = "World Quests & Bonus Objectives", type = "group", inline = true,
+    local group = {
+        name = "World Quests & More", type = "group", inline = true,
         args = {
             showAreaQuests = {
-                name = "Show Them", order = 1, width = 1.0, type = "toggle", arg = "ShowAreaQuests",
+                name = "World Quests & Bonus Objectives", order = 1, width = 1.6, type = "toggle", arg = "ShowAreaQuests",
                 desc = "Shows the bonus objectives and world quests of the area you're in, and the world quests you track from the map, like WoW's own tracker does.",
                 get = function() return JQT.db.profile.ShowAreaQuests ~= false end,
                 set = set
             },
             pinAreaQuests = {
-                name = "Pin at the Top", order = 2, width = 1.2, type = "toggle", arg = "PinAreaQuests",
-                desc = "Keeps them above your other quests, in their own foldable section (with zone headers on).\n\nTurn this off to sort them in with your other quests, under the zone they're in.",
+                name = "Pin at the Top", order = 2, width = 1.0, type = "toggle", arg = "PinAreaQuests",
+                desc = "Keeps these above your other quests, each in its own foldable section (with zone headers on).\n\nTurn this off to sort world quests and bonus objectives in with your other quests, under the zone they're in; achievements, recipes and activities then go below your zones. A scenario always stays on top.",
                 get = function() return JQT.db.profile.PinAreaQuests ~= false end,
-                set = set,
-                disabled = function() return JQT.db.profile.ShowAreaQuests == false end
+                set = set
             },
         }
     };
+
+    -- Scenarios, achievements, recipes and activities (ExtraObjectives.lua).
+    if JQT.extraObjectiveOptions then
+        for key, option in pairs(JQT.extraObjectiveOptions()) do group.args[key] = option end
+    end
+
+    return group;
 end or nil;

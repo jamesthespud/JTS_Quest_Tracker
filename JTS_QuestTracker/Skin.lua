@@ -623,6 +623,15 @@ local function styleQuest(self, quest, questContainer)
                     row:SetColor(ZONE_COUNT);
                 end);
             end
+        elseif row.infoRow then
+            -- A small note under the objectives (ResetTimers.lua): muted, not an objective.
+            local text = (row.font:GetText() or ""):gsub("^%s+", "");
+            restyle(row, function()
+                row.modernLine = true;
+                row:SetLabel(text);
+                row:SetColor(MUTED);
+                row:SetAlpha(0.7);
+            end);
         elseif row ~= title and row.type == "font" then
             local text = (row.font:GetText() or ""):gsub("^ %- ", "");
             local isTimer = row == questContainer.timerFont;

@@ -330,6 +330,9 @@ end
 
 -- Which section a quest is drawn in: the ready section or its own zone.
 function JQT:GetQuestSection(quest)
+    -- Scenarios, achievements, recipes and activities always have a section of their own.
+    if quest.section and self.db.profile.ZoneHeaderEnabled then return quest.section end
+
     if quest.isAreaQuest and self.PinsAreaQuests and self:PinsAreaQuests() and self.db.profile.ZoneHeaderEnabled then
         return AREA_SECTION;
     end
@@ -342,6 +345,7 @@ function JQT:GetZoneLabel(zone)
     if zone == READY_SECTION then return JQTL:GetString('QT_READY_TO_TURN_IN') end
     if zone == TODAY_SECTION then return "Turned in today" end
     if zone == AREA_SECTION then return "World Quests & Bonus Objectives" end
+    if JQT.SECTION_LABELS and JQT.SECTION_LABELS[zone] then return JQT.SECTION_LABELS[zone] end
     return zone;
 end
 
@@ -472,6 +476,12 @@ function JQT:Sort()
     end
     zoneOrder[TODAY_SECTION] = 1e9; -- last
     if zoneOrder[AREA_SECTION] then zoneOrder[AREA_SECTION] = -2 end -- first of all
+
+    -- Scenarios, achievements, recipes and activities (ExtraObjectives.lua) have fixed places.
+    local pinned = JQT.PinsAreaQuests and JQT:PinsAreaQuests();
+    for section, place in pairs(JQT.SECTION_ORDER or {}) do
+        if zoneOrder[section] then zoneOrder[section] = pinned and place.pinned or place.unpinned end
+    end
 
     for _, element in pairs(self.questContainers) do
         element:SetOrder(questOrder[element.metadata.quest.questID]);
@@ -724,9 +734,14 @@ local function showQuestTooltip(quest, target)
     end
 
     GameTooltip:AddLine(" ");
-    GameTooltip:AddLine("Click: open in quest log   Right-click: menu", grey.r, grey.g, grey.b);
-    GameTooltip:AddLine("Middle-click: focus (map arrow)", grey.r, grey.g, grey.b);
-    GameTooltip:AddLine("Shift: untrack   Ctrl: link in chat   Alt: Wowhead", grey.r, grey.g, grey.b);
+    if quest.clickHelp then
+        -- World quests, achievements and the like say what their own clicks do (AreaQuests.lua).
+        for _, help in ipairs(quest.clickHelp) do GameTooltip:AddLine(help, grey.r, grey.g, grey.b) end
+    else
+        GameTooltip:AddLine("Click: open in quest log   Right-click: menu", grey.r, grey.g, grey.b);
+        GameTooltip:AddLine("Middle-click: focus (map arrow)", grey.r, grey.g, grey.b);
+        GameTooltip:AddLine("Shift: untrack   Ctrl: link in chat   Alt: Wowhead", grey.r, grey.g, grey.b);
+    end
 
     if JQT.db.profile.DeveloperMode then
         pair("\nQuest ID:", quest.questID);
@@ -744,7 +759,7 @@ end
 -- What a click on a quest does.
 function JQT:OnQuestClicked(quest, button)
     -- World quests and bonus objectives aren't in the quest log (AreaQuests.lua).
-    if quest.isAreaQuest and self.OnAreaQuestClicked and button ~= "MiddleButton" then
+    if quest.isAreaQuest and self.OnAreaQuestClicked and (button ~= "MiddleButton" or quest.extraKind) then
         self:OnAreaQuestClicked(quest, button);
         return;
     end
@@ -760,7 +775,7 @@ function JQT:OnQuestClicked(quest, button)
     elseif IsAltKeyDown() then
         self:ShowWowheadPopup(quest.questID);
     elseif IsControlKeyDown() then
-        ChatEdit_InsertLink(Compat:GetQuestChatLink(quest));
+        Compat:InsertChatLink(Compat:GetQuestChatLink(quest));
     else
         QLH:ToggleQuest(quest.questID);
     end
@@ -831,7 +846,7 @@ function JQT:AddZone(zone, questsInZone)
     local zoneContainer, font;
     local label = self:GetZoneLabel(zone);
     local ready = zone == READY_SECTION;
-    local special = ready or zone == TODAY_SECTION or zone == AREA_SECTION;
+    local special = ready or zone:sub(1, 1) == "\001";
 
     font = self.tracker:Font({
         label = p.ZoneHeaderQuestCount and (label .. " (" .. questsInZone .. ")") or label,
@@ -1031,7 +1046,12 @@ function JQT:ShowContextMenu(quest)
         root:CreateButton(JQTL:GetString('QT_VIEW_QUEST'), function() QLH:ToggleQuest(questID) end);
         root:CreateButton(JQTL:GetString('QT_WOWHEAD_URL'), function() self:ShowWowheadPopup(questID) end);
 
-        local share = root:CreateButton(JQTL:GetString('QT_SHARE_QUEST'), function() Compat:ShareQuest(questID) end);
+        -- Says who'd get it, when party progress knows someone doesn't have it (PartyProgress.lua).
+        local missing = self.GetPartyMissing and self:GetPartyMissing(questID) or {};
+        local shareLabel = JQTL:GetString('QT_SHARE_QUEST');
+        if #missing > 0 then shareLabel = shareLabel .. " (" .. self:FormatNameList(missing) .. " " .. (#missing == 1 and "doesn't" or "don't") .. " have it)" end
+
+        local share = root:CreateButton(shareLabel, function() Compat:ShareQuest(questID) end);
         if share and share.SetEnabled and (not UnitInParty("player") or not Compat:IsQuestPushable(questID)) then
             share:SetEnabled(false);
         end
