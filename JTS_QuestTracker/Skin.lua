@@ -11,6 +11,12 @@ local _, ns = ...
       Minimal: (2.2, idea from Waltrapalo's fork) the Modern layout pared back: a faint panel with
                no border, plain text instead of badges, labels and pills, zone names with -/+ to
                show whether they're open, and progress bars only if you want them.
+      EllesmereUI and NaowhUI: (3.2) the Minimal layout on a flat, square panel, made to sit next to
+               those UIs. EllesmereUI takes its accent colour and font from EllesmereUI itself when
+               it's installed (through its skinning API, so it follows the player's EllesmereUI
+               theme live). NaowhUI is a dark panel with a 1px black border, class colour accents and
+               Naowh's Avant Garde font when SharedMedia or EllesmereUI has it. Neither is made or
+               endorsed by Ellesmere or Naowh; they only match the look.
 
     Modern doesn't replace any drawing code: the Classic code builds the rows as usual and this file
     restyles them right after. Pooled rows are reset every time they are handed out, so switching
@@ -32,14 +38,44 @@ local ZONE = { r = 0.604, g = 0.631, b = 0.663 };      -- #9aa1a9
 local ZONE_COUNT = { r = 0.486, g = 0.514, b = 0.545 }; -- #7c838b
 local PANEL = { r = 0.067, g = 0.078, b = 0.094 };     -- #111418
 
--- Minimal is drawn by the Modern code with parts left out, so it counts as Modern too.
-function JQT:IsModernSkin()
-    local skin = self.db ~= nil and self.db.profile.Skin;
-    return skin == "Modern" or skin == "Minimal";
+--[[
+    What each skin drawn by the Modern code does differently.
+      plain     no level badges, tag labels or pills, and -/+ in front of zone names (Minimal's layout)
+      flat      square panel, progress bars and highlight, instead of rounded ones
+      opacity   the setting for how solid the panel is, and its default
+      bars      always draws progress bars (Minimal asks MinimalProgressBars)
+]]
+local LOOKS = {
+    Modern = { opacity = "ModernOpacity", opacityDefault = 0.88 },
+    Minimal = { plain = true, opacity = "MinimalOpacity", opacityDefault = 0.45 },
+    Ellesmere = { plain = true, flat = true, bars = true, opacity = "EllesmereOpacity", opacityDefault = 0.75,
+        panel = { r = 0.035, g = 0.035, b = 0.035 }, topLine = true },
+    Naowh = { plain = true, flat = true, bars = true, opacity = "NaowhOpacity", opacityDefault = 0.85,
+        panel = { r = 0.06, g = 0.06, b = 0.06 }, pixelBorder = true },
+};
+
+function JQT:GetSkinLook()
+    return self.db ~= nil and LOOKS[self.db.profile.Skin] or nil;
 end
 
+-- Every skin but Classic is drawn by the Modern code, so they all count as Modern.
+function JQT:IsModernSkin()
+    return self:GetSkinLook() ~= nil;
+end
+
+-- Minimal's layout (also used by the EllesmereUI and NaowhUI skins).
 function JQT:IsMinimalSkin()
-    return self.db ~= nil and self.db.profile.Skin == "Minimal";
+    local look = self:GetSkinLook();
+    return look ~= nil and look.plain == true;
+end
+
+local function look()
+    return JQT:GetSkinLook() or LOOKS.Modern;
+end
+
+local function panelOpacity()
+    local l = look();
+    return tonumber(JQT.db.profile[l.opacity]) or l.opacityDefault;
 end
 
 local function hexColor(hex, fallback)
@@ -50,8 +86,105 @@ local function hexColor(hex, fallback)
     return { r = tonumber(hex:sub(1, 2), 16) / 255, g = tonumber(hex:sub(3, 4), 16) / 255, b = tonumber(hex:sub(5, 6), 16) / 255 };
 end
 
+-- ---------------------------------------------------------------------------
+-- EllesmereUI and NaowhUI: colours and fonts from the UI you play with
+-- ---------------------------------------------------------------------------
+
+local euiSkin; -- EllesmereUI's skinning API, once it has handed it to us
+
+local function lsmFont(...)
+    local lsm = LibStub and LibStub("LibSharedMedia-3.0", true);
+    if not lsm then return nil end
+
+    for i = 1, select("#", ...) do
+        local name = select(i, ...);
+        local ok, path = pcall(lsm.Fetch, lsm, "font", name, true);
+        if ok and path then return path end
+    end
+end
+
+local FONT_DIR = "Interface\\AddOns\\JTS_QuestTracker\\Fonts\\";
+
+-- EllesmereUI's own accent: the player's theme (green by default, bronze on WoW Forever).
+local function euiAccent()
+    local source = (euiSkin and euiSkin.GetAccentColor) or (EllesmereUI and EllesmereUI.GetAccentColor);
+    if source then
+        local ok, r, g, b = pcall(source);
+        if ok and type(r) == "table" then r, g, b = r.r, r.g, r.b end
+        if ok and tonumber(r) and tonumber(g) and tonumber(b) then return { r = r, g = g, b = b } end
+    end
+
+    return Compat.isForever and { r = 220 / 255, g = 167 / 255, b = 127 / 255 } or { r = 12 / 255, g = 210 / 255, b = 157 / 255 };
+end
+
+local function classColor()
+    local _, class = UnitClass("player");
+    local c = class and ((C_ClassColor and C_ClassColor.GetClassColor and C_ClassColor.GetClassColor(class))
+        or (RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]));
+
+    return c and { r = c.r, g = c.g, b = c.b } or { r = 1, g = 1, b = 1 };
+end
+
+LOOKS.Ellesmere.accent = euiAccent;
+LOOKS.Naowh.accent = classColor;
+
+-- EllesmereUI's font when it's installed (the one the player picked there), or Expressway, which
+-- EllesmereUI and ElvUI both share through SharedMedia, or our own narrow sans.
+LOOKS.Ellesmere.font = function()
+    if euiSkin and euiSkin.GetFont then
+        local ok, path = pcall(euiSkin.GetFont);
+        if ok and type(path) == "string" and path ~= "" then return path end
+    end
+
+    return lsmFont("Expressway") or (FONT_DIR .. "BarlowSemiCondensed-Medium.ttf");
+end
+
+-- Naowh's Avant Garde (EllesmereUI ships a copy, and Naowh's own media registers it), or our
+-- closest font.
+LOOKS.Naowh.font = function()
+    return lsmFont("Avant Garde", "Avant Garde Naowh", "Naowh") or (FONT_DIR .. "TitilliumWeb-SemiBold.ttf");
+end
+
+-- Hands our tracker to EllesmereUI's skinning, which players can switch off per addon there (Blizzard
+-- Skins+ > Window Skins > Third-Party Addons). We only ask it for colours and the font.
+if EllesmereUI and EllesmereUI.RegisterSkin then
+    pcall(EllesmereUI.RegisterSkin, "JTS_QuestTracker", function(S)
+        euiSkin = S;
+
+        if S.OnLooksChanged then
+            S.OnLooksChanged(function()
+                if JQT.db and JQT.db.profile.Skin == "Ellesmere" then JQT:ApplySkin() end
+            end);
+        end
+
+        if JQT.db and JQT.db.profile.Skin == "Ellesmere" then JQT:ApplySkin() end
+    end);
+end
+
+-- The skin's font, while Font (Appearance > Text) is on Game Default.
+local getFontPath = JQT.GetFontPath;
+function JQT:GetFontPath(...)
+    local path = getFontPath and getFontPath(self, ...);
+    if path then return path end
+
+    local l = self:GetSkinLook();
+    if l and l.font then
+        local ok, skinPath = pcall(l.font);
+        if ok then return skinPath end
+    end
+end
+
+-- The accent: yours (Colors page), or the skin's own while yours is the default.
 local function accent()
-    return hexColor(JQT.db.profile.ModernAccent, { r = 0.2, g = 1, b = 0.6 });
+    local l = look();
+    local own = l.accent and l.accent() or { r = 0.2, g = 1, b = 0.6 };
+    local value = JQT.db.profile.ModernAccent;
+
+    if l.accent and (type(value) ~= "string" or value:upper() == ns.CONSTANTS.DB_DEFAULTS.profile.ModernAccent) then
+        return own;
+    end
+
+    return hexColor(value, own);
 end
 
 -- A colour from the settings (Colors page), or the skin's own while that colour is still the default:
@@ -248,6 +381,17 @@ function Font:ModernBar()
 
     local c = self.progressColor or { r = 1, g = 0.85, b = 0.2 };
 
+    if look().flat then
+        -- Square bars on a black track.
+        plain(self.barTrack);
+        self.barTrack:SetTexture("Interface\\Buttons\\WHITE8X8");
+        self.barTrack:SetVertexColor(0, 0, 0, 0.6);
+        plain(self.barFill);
+        self.barFill:SetTexture("Interface\\Buttons\\WHITE8X8");
+        self.barFill:SetVertexColor(c.r or 1, c.g or 1, c.b or 1, 1);
+        return;
+    end
+
     rounded(self.barTrack, "Bar", 2);
     self.barTrack:SetVertexColor(1, 1, 1, 0.09);
     rounded(self.barFill, "Bar", 2);
@@ -331,20 +475,62 @@ end
 -- The panel
 -- ---------------------------------------------------------------------------
 
+-- EllesmereUI's line along the top, or NaowhUI's 1px black border.
+local function edges(background, l)
+    if background.topLine then background.topLine:Hide() end
+    if background.pixelBorder then
+        for _, edge in ipairs(background.pixelBorder) do edge:Hide() end
+    end
+
+    if l.topLine then
+        background.topLine = background.topLine or background:CreateTexture(nil, "BORDER");
+        local c = accent();
+        background.topLine:SetColorTexture(c.r, c.g, c.b, 0.9);
+        background.topLine:ClearAllPoints();
+        background.topLine:SetPoint("TOPLEFT", background, "TOPLEFT", 0, 0);
+        background.topLine:SetPoint("TOPRIGHT", background, "TOPRIGHT", 0, 0);
+        background.topLine:SetHeight(1);
+        background.topLine:Show();
+    end
+
+    if l.pixelBorder then
+        if not background.pixelBorder then
+            background.pixelBorder = {};
+            for i = 1, 4 do background.pixelBorder[i] = background:CreateTexture(nil, "BORDER") end
+        end
+
+        local top, bottom, left, right = unpack(background.pixelBorder);
+        for _, edge in ipairs(background.pixelBorder) do
+            edge:SetColorTexture(0, 0, 0, 1);
+            edge:ClearAllPoints();
+            edge:Show();
+        end
+        top:SetPoint("TOPLEFT"); top:SetPoint("TOPRIGHT"); top:SetHeight(1);
+        bottom:SetPoint("BOTTOMLEFT"); bottom:SetPoint("BOTTOMRIGHT"); bottom:SetHeight(1);
+        left:SetPoint("TOPLEFT"); left:SetPoint("BOTTOMLEFT"); left:SetWidth(1);
+        right:SetPoint("TOPRIGHT"); right:SetPoint("BOTTOMRIGHT"); right:SetWidth(1);
+    end
+end
+
 local function modernPanel(background)
+    local l = look();
     background.texture = background.texture or background:CreateTexture(nil, "BACKGROUND");
     background.texture:SetAllPoints();
-    rounded(background.texture, "Round8", 8);
+    if l.flat then
+        plain(background.texture);
+        background.texture:SetTexture("Interface\\Buttons\\WHITE8X8");
+    else
+        rounded(background.texture, "Round8", 8);
+    end
 
-    local minimal = JQT:IsMinimalSkin();
-    local opacity = minimal and (tonumber(JQT.db.profile.MinimalOpacity) or 0.45)
-        or (tonumber(JQT.db.profile.ModernOpacity) or 0.88);
     -- How solid it is comes from Panel Opacity, not from the colour's own transparency.
-    local panel = chosenColor("BackgroundColor", PANEL);
-    background.texture:SetVertexColor(panel.r, panel.g, panel.b, opacity);
+    local panel = chosenColor("BackgroundColor", l.panel or PANEL);
+    background.texture:SetVertexColor(panel.r, panel.g, panel.b, panelOpacity());
     background.texture:Show();
 
-    if minimal then
+    edges(background, l);
+
+    if l.plain then
         if background.modernBorder then background.modernBorder:Hide() end
         return;
     end
@@ -363,6 +549,7 @@ local function classicPanel(background)
     end
 
     if background.modernBorder then background.modernBorder:Hide() end
+    edges(background, {});
 end
 
 -- Hooked onto the tracker's own background once it exists.
@@ -392,6 +579,8 @@ function JQT:ApplySkin()
     if not self.tracker then return end
 
     hookPanel(self.tracker);
+    -- The EllesmereUI and NaowhUI skins bring their own font.
+    if self.ApplyTextStyle then self:ApplyTextStyle() end
 
     local p = self.db.profile;
     self.tracker:SetBackgroundColor(p.BackgroundColor);
@@ -471,7 +660,7 @@ local function styleTrackerHeader(self, trackerContainer, visible, questCount)
         if summary then label = label .. "  " .. self:GetStatusColorCode("complete") .. summary .. "|r" end
 
         font:SetLabel(label);
-        local color = chosenColor("TrackerHeaderFontColor", TEXT);
+        local color = chosenColor("TrackerHeaderFontColor", look().topLine and accent() or TEXT);
         font:SetColor(color);
         font:SetHoverColor(color);
         font:ModernAccent(accent());
@@ -514,7 +703,7 @@ function JQT:StyleStickyHeader(sticky, visible, questCount)
     local summary = self.db.profile.TurnInXPSummary and self.GetTurnInSummaryText and self:GetTurnInSummaryText();
     if summary then label = label .. "  " .. self:GetStatusColorCode("complete") .. summary .. "|r" end
 
-    local headerColor = chosenColor("TrackerHeaderFontColor", TEXT);
+    local headerColor = chosenColor("TrackerHeaderFontColor", look().topLine and accent() or TEXT);
     font:SetLabel(label);
     font:SetColor(headerColor);
     font:SetHoverColor(headerColor);
@@ -525,8 +714,8 @@ function JQT:StyleStickyHeader(sticky, visible, questCount)
     if text then font:ModernRight(text, color, not minimal and "pill" or nil) end
 
     -- Solid, so the rows scrolling underneath don't show through (Minimal: nearly, to suit its faint panel).
-    local alpha = minimal and math.min(1, (tonumber(self.db.profile.MinimalOpacity) or 0.45) + 0.45) or 1;
-    local panel = chosenColor("BackgroundColor", PANEL);
+    local alpha = minimal and math.min(1, panelOpacity() + 0.45) or 1;
+    local panel = chosenColor("BackgroundColor", look().panel or PANEL);
     sticky.bg:SetColorTexture(panel.r, panel.g, panel.b, alpha);
     sticky:SetHeight((font:GetRealHeight() or 12) + 14);
 end
@@ -561,7 +750,8 @@ local function styleZoneHeader(self, zone, questsInZone)
         if self:IsReadySection(zone) then
             font:SetColor(self:GetStatusColor("complete"));
         else
-            font:SetColor(chosenColor("ZoneHeaderFontColor", ZONE));
+            -- EllesmereUI and NaowhUI colour zone names with their accent.
+            font:SetColor(chosenColor("ZoneHeaderFontColor", look().accent and accent() or ZONE));
         end
         font:SetHoverColor(TEXT);
 
@@ -688,7 +878,7 @@ local function styleQuest(self, quest, questContainer)
                     end
 
                     -- The objective keeps the colour the tracker gave it (Appearance > Objectives).
-                    if minimal and not p.MinimalProgressBars then
+                    if minimal and not look().bars and not p.MinimalProgressBars then
                         if row.progress ~= nil then row:SetProgress(nil) end
                     else
                         row:ModernBar();
@@ -702,8 +892,16 @@ local function styleQuest(self, quest, questContainer)
     if self:IsFocused(quest.questID) then
         local bg = questContainer.modernRowBg or questContainer:CreateTexture(nil, "BACKGROUND");
         questContainer.modernRowBg = bg;
-        rounded(bg, "Round8", 8);
-        local glow = hexColor(p.FocusHighlightColor, { r = 1, g = 1, b = 1 });
+        local glow;
+        if look().flat then
+            -- Square, in the accent colour unless you picked one.
+            plain(bg);
+            bg:SetTexture("Interface\\Buttons\\WHITE8X8");
+            glow = chosenColor("FocusHighlightColor", accent());
+        else
+            rounded(bg, "Round8", 8);
+            glow = hexColor(p.FocusHighlightColor, { r = 1, g = 1, b = 1 });
+        end
         bg:SetVertexColor(glow.r, glow.g, glow.b, tonumber(p.FocusHighlightOpacity) or 0.05);
         bg:ClearAllPoints();
         bg:SetPoint("TOPLEFT", questContainer, "TOPLEFT", -6, 4);
@@ -763,22 +961,25 @@ if JQT.AddWelcomeSection then
                 { key = "Classic", text = "The tracker as it has always looked." },
                 { key = "Modern", text = "Dark rounded panel, level badges, counts on the right." },
                 { key = "Minimal", text = "A faint panel and plain text. Nothing extra." },
+                { key = "Ellesmere", label = "EllesmereUI", text = "Matches EllesmereUI, in your EllesmereUI colours." },
+                { key = "Naowh", label = "NaowhUI", text = "Dark and square, to sit with NaowhUI." },
             };
             local buttons = {};
-            local half = (width - 40) / 3; -- one column per look
+            local half = (width - 40) / 3; -- three looks to a row
 
             local function refresh()
                 for _, b in ipairs(buttons) do
                     local selected = (JQT.db.profile.Skin or "Classic") == b.key;
-                    b:SetText(selected and (b.key .. "  |TInterface\\RaidFrame\\ReadyCheck-Ready:0|t") or b.key);
+                    b:SetText(selected and (b.label .. "  |TInterface\\RaidFrame\\ReadyCheck-Ready:0|t") or b.label);
                 end
             end
 
             for i, choice in ipairs(choices) do
                 local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate");
                 button:SetSize(math.min(140, half), 24);
-                button:SetPoint("TOPLEFT", parent, "TOPLEFT", (i - 1) * (half + 20), 0);
+                button:SetPoint("TOPLEFT", parent, "TOPLEFT", ((i - 1) % 3) * (half + 20), -math.floor((i - 1) / 3) * 62);
                 button.key = choice.key;
+                button.label = choice.label or choice.key;
                 button:SetScript("OnClick", function()
                     JQT.db.profile.Skin = choice.key;
                     JQT:ApplySkin();
@@ -800,7 +1001,7 @@ if JQT.AddWelcomeSection then
             parent:SetScript("OnShow", refresh);
             refresh();
 
-            return 46;
+            return 46 + 62;
         end
     });
 end
@@ -815,28 +1016,33 @@ JQT.skinOptions = function()
         JQT:ApplySkin();
     end
 
-    local function notModernOnly() return JQT.db.profile.Skin ~= "Modern" end
-    local function notMinimal() return not JQT:IsMinimalSkin() end
+    local function notMinimal() return JQT.db.profile.Skin ~= "Minimal" end
 
     return {
         skin = {
             name = "Skin", order = 1, width = 1.0,
-            desc = "|cffffffffClassic|r: the tracker as it has always looked.\n|cffffffffModern|r: a dark rounded panel, level badges, quest type labels, counts on the right and rounded progress bars.\n|cffffffffMinimal|r: a faint panel and plain text, with no badges, labels or pills.\n\nNew installs start on Modern; you can switch any time.",
-            type = "select", arg = "Skin", values = { Classic = "Classic", Modern = "Modern", Minimal = "Minimal" },
-            sorting = { "Classic", "Modern", "Minimal" },
+            desc = "|cffffffffClassic|r: the tracker as it has always looked.\n|cffffffffModern|r: a dark rounded panel, level badges, quest type labels, counts on the right and rounded progress bars.\n|cffffffffMinimal|r: a faint panel and plain text, with no badges, labels or pills.\n|cffffffffEllesmereUI|r: a flat panel with a line along the top, in your EllesmereUI accent colour and font (when EllesmereUI is installed).\n|cffffffffNaowhUI|r: a dark square panel with a thin black border, class colour accents and Naowh's font, if you have it.\n\nThe EllesmereUI and NaowhUI skins only match those UIs' look; they aren't made by Ellesmere or Naowh. Their font is used while Font (Appearance > Text) is on Game Default.\n\nNew installs start on Modern; you can switch any time.",
+            type = "select", arg = "Skin",
+            values = { Classic = "Classic", Modern = "Modern", Minimal = "Minimal", Ellesmere = "EllesmereUI", Naowh = "NaowhUI" },
+            sorting = { "Classic", "Modern", "Minimal", "Ellesmere", "Naowh" },
             set = set
         },
         opacity = {
             name = "Panel Opacity", order = 3, width = 1.0,
-            desc = "How solid the Modern panel is. Default is 88%.",
-            type = "range", arg = "ModernOpacity", min = 0.2, max = 1, step = 0.01, isPercent = true,
-            set = set, disabled = notModernOnly, hidden = function() return JQT:IsMinimalSkin() end
-        },
-        minimalOpacity = {
-            name = "Panel Opacity", order = 3, width = 1.0,
-            desc = "How solid the Minimal panel is. 0% leaves just the text. Default is 45%.",
-            type = "range", arg = "MinimalOpacity", min = 0, max = 1, step = 0.01, isPercent = true,
-            set = set, hidden = notMinimal
+            desc = function()
+                local l = JQT:GetSkinLook();
+                local text = "How solid the panel is. Default is " .. math.floor((l and l.opacityDefault or 0.88) * 100 + 0.5) .. "%.";
+                return JQT.db.profile.Skin == "Minimal" and (text .. " 0% leaves just the text.") or text;
+            end,
+            type = "range", min = 0, max = 1, step = 0.01, isPercent = true,
+            get = function() return panelOpacity() end,
+            set = function(_, value)
+                local l = JQT:GetSkinLook();
+                if not l then return end
+                JQT.db.profile[l.opacity] = value;
+                JQT:ApplySkin();
+            end,
+            hidden = function() return not JQT:IsModernSkin() end
         },
         minimalBars = {
             name = "Progress Bars in Minimal", order = 4, width = 1.4,

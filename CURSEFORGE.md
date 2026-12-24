@@ -8,6 +8,14 @@ Part of the **JTS Suite**.
 
 ---
 
+## ✨ New in 3.2
+
+- **EllesmereUI and NaowhUI skins:** two new looks to sit next to those UIs. With EllesmereUI installed, the tracker takes its accent colour and font from it
+- **Focus button:** a small arrow in front of each quest focuses it with one click
+- **Colors page:** every colour in one place, and yours now work in the Modern and Minimal skins too
+- **Live resizing** in Edit Mode
+- **Fixed:** TomTom's arrow goes away with the focus, and tracked recipes load the profession window first, like WoW's own tracker does
+
 ## ✨ New in 3.1
 
 - **More of Retail's tracker:** Delves and scenarios, tracked achievements, tracked recipes and Traveler's Log activities, pinned at the top with your world quests
@@ -46,9 +54,11 @@ The settings and the welcome screen only show what your version of the game can 
 
 ## 🎯 Features
 
-### 🎨 Three looks
+### 🎨 Five looks
 - **Modern:** dark rounded panel, level badges, quest type labels, rounded progress bars
 - **Minimal:** a faint panel and plain text
+- **EllesmereUI:** a flat panel with a line along the top, in your EllesmereUI accent colour and font
+- **NaowhUI:** a dark square panel with a thin black border and class colour accents
 - **Classic:** the original look
 - Fonts (nine extra ones included), colours, sizes, outlines, spacing and **Tracker Scale**
 
@@ -124,5 +134,7 @@ JTS Quest Tracker is my own fork of **[Butter Quest Tracker](https://github.com/
 
 - Fork and changes © 2026 James, MIT license. Source code: **[GitHub](https://github.com/jamesthespud/JTS_Quest_Tracker)**
 - Ideas for the Minimal skin, the Ready to Turn In section, Turned In Today, Edit Mode support and the Questie location for TomTom came from **Waltrapalo**'s fork (with testing by Torut), written again for this version.
+- Ideas for the focus button, the Colors page, colours in the Modern skin, live resizing in Edit Mode, clearing the TomTom arrow and opening recipes in an open profession window came from **YourExBestFriend**'s fork of JTS Quest Tracker (JTS Questie Hook Fix). They were written again for this version.
+- The EllesmereUI and NaowhUI skins are made to match those UIs. They aren't made, endorsed or supported by Ellesmere or Naowh, and use none of their code or files. With EllesmereUI installed, the colours and font come from EllesmereUI through its skinning API.
 - Bundled fonts are free fonts under their own licences (SIL Open Font License; Ubuntu Font Licence), included in the download.
 - Bundled libraries keep their own licenses: Ace3, LibStub and CallbackHandler.

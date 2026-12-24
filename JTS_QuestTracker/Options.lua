@@ -448,10 +448,10 @@ local function colorsCategory()
 
         panelColors = Group("Background and Highlights", {
             background = ColorPicker("BackgroundColor", L('SETTINGS_BACKGROUND_COLOR_NAME'),
-                "The background color of the tracker. In the Modern and Minimal skins, Panel Opacity (General > Look) sets how solid it is.", nil, true),
-            accent = ColorPicker("ModernAccent", "Accent Color", "The bar next to the tracker header in the Modern and Minimal skins.", notModern),
+                "The background color of the tracker. In every skin but Classic, Panel Opacity (General > Look) sets how solid it is.", nil, true),
+            accent = ColorPicker("ModernAccent", "Accent Color", "The bar next to the tracker header, and in the EllesmereUI and NaowhUI skins the line, zone names and highlight. Leave it on the default to use their own colour.", notModern),
             spacer1 = Spacer(),
-            focusHighlight = ColorPicker("FocusHighlightColor", "Focused Quest Highlight", "Behind the focused quest in the Modern and Minimal skins.", notModern),
+            focusHighlight = ColorPicker("FocusHighlightColor", "Focused Quest Highlight", "Behind the focused quest in every skin but Classic. Left on white, the EllesmereUI and NaowhUI skins use their accent.", notModern),
             focusHighlightOpacity = O{ name = "Highlight Opacity", desc = "How solid the focused quest highlight is. Default is 5%.",
                 arg = "FocusHighlightOpacity", type = "range", width = 1.4, min = 0, max = 0.6, step = 0.01, isPercent = true,
                 set = SetAndRefreshView, disabled = notModern },

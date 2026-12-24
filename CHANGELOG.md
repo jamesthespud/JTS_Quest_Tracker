@@ -1,15 +1,24 @@
-## JTS Quest Tracker 3.1.0
+## JTS Quest Tracker 3.2.0
 
 ### New
-- **More of Retail's tracker.** Delves and scenarios (with their stage), the achievements you track, the profession recipes you track (with how many of each reagent you have) and your tracked Traveler's Log activities now show in the tracker. They're pinned at the top with your world quests, each in its own foldable section. Click to open the achievement, recipe or Traveler's Log; Shift-click to stop tracking. Turn each one on or off in Tracking > World Quests & More.
-- **Share with whoever's missing it.** If someone in your group also runs JTS Quest Tracker, a quest's tooltip says who doesn't have it yet, its Share menu entry names them, and the header menu has **Share What Your Group Is Missing**.
-- **Point to the turn-in when done** (off by default, Questing > Quest Focus). When a quest is ready to hand in it becomes your focused quest, so WoW's arrow leads you to the turn-in. On Classic, TomTom gets the waypoint (with Questie for the location).
-- **Daily & weekly reset timers.** Daily and weekly quests get a small line like *Daily · resets in 4h 12m* (Appearance > Objectives).
-- **`/jtsqt bug`** opens a window with your version, game, recent errors, changed settings and other addons, already selected so Ctrl+C copies it for a bug report. Also in Advanced settings.
+- **EllesmereUI and NaowhUI skins.** Two new looks in General > Look, made to sit next to those UIs.
+  - **EllesmereUI:** a flat near-black panel with a thin line along the top, and the header and zone names in the accent colour. If you have EllesmereUI, the accent colour and font come from your EllesmereUI theme and change along with it. Without it, it uses EllesmereUI's default colours.
+  - **NaowhUI:** a dark square panel with a 1px black border, and zone names in your class colour. It uses Naowh's Avant Garde font if SharedMedia or EllesmereUI has it.
+  - Both have their own Panel Opacity. Your own Font, Accent Color and other colours still win over the skin's.
+- **Focus button.** A small arrow in front of each quest focuses it with one click, and lights up on the focused quest. Middle-click still works. Turn it off in Questing > Quest Focus.
+- **Colors page.** Every colour in the settings is in one place now, with a **Reset Colors** button that leaves everything else alone. The focused quest highlight has its own colour and opacity.
+- **Your colours in Modern and Minimal.** The header, zone and background colours you pick work in those skins too. If you've never changed them, nothing looks different.
+- **Resize in Edit Mode, live.** The tracker changes size as you drag, not only when you let go.
 
 ### Fixed
-- Ready for Retail 12.1.7.
-- Ctrl-click links into chat use the game's current function on every version.
+- TomTom's arrow goes away when you stop focusing a quest, focus one without a known location, or turn it in, instead of pointing at the old one. (With TomTom Waypoint When Focusing on. Waypoints you set by hand stay.)
+- Clicking a tracked recipe loads the profession window first, like WoW's own tracker does, and picks the recipe in the window if it's already open. Recipes you can't make yourself open in the inspect window.
+- A damaged colour in a saved or imported profile no longer stops the tracker from drawing.
+
+### Thanks
+The ideas for the focus button, the Colors page, colours in Modern, live resizing, clearing the TomTom arrow and opening recipes in an open window came from **YourExBestFriend**'s fork, JTS Questie Hook Fix. They were written again for this version.
+
+The EllesmereUI and NaowhUI skins only match those UIs' look. They aren't made or endorsed by Ellesmere or Naowh.
 
 The welcome screen shows what's new when you log in.
 
