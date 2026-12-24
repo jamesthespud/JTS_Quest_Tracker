@@ -21,6 +21,9 @@ Part of the **JTS Suite**
 > [!NOTE]
 > JTS Quest Tracker is my own fork of [Butter Quest Tracker](https://github.com/butter-cookie-kitkat/ButterQuestTracker) by Butter Cookie Kitkat, used under its MIT license. It is **not** made, endorsed or supported by Butter Cookie Kitkat, so please report problems here, not to the original author.
 
+> [!IMPORTANT]
+> **Forking this addon?** You're welcome to. The MIT license asks one thing: keep the [`LICENSE`](LICENSE) file with **both** copyright lines (Butter Cookie Kitkat's and James's), and add yours below them. See **[FORKING.md](FORKING.md)**.
+
 ## ✨ New in 3.2
 
 - **EllesmereUI and Naowh Forever skins:** two new looks to sit next to those addons. With either installed, the tracker takes its colours and font from it. Thanks to Ellesmere and Naowh for their palettes
@@ -367,3 +370,9 @@ The bundled fonts in `Fonts/` are free fonts used under their own licences (SIL 
 - Thank you, Ellesmere and Naowh. These skins aren't made, endorsed or supported by either of them, and include none of
   their code or files, so please report problems with them here.
 - "Butter Quest Tracker" is the original author's name for their addon; it is used here only to credit the source of this fork.
+
+## 🍴 Forking this addon
+
+You're welcome to fork JTS Quest Tracker. The MIT license has one condition: keep the [`LICENSE`](LICENSE) file, word for word, with **both** copyright lines (Butter Cookie Kitkat, 2019, and James, 2026) in your fork's source and download. Add your own copyright line below them for your changes; don't replace them.
+
+I'd also ask you to credit and link this project, use a name without "JTS", and keep the credits above. That part is a request, not a license requirement. The details are in **[FORKING.md](FORKING.md)**, which also has a plain note for AI assistants helping with a fork.

@@ -8,6 +8,7 @@
 ## Version: 3.2.0
 ## X-Based-On: Butter Quest Tracker by Butter Cookie Kitkat (MIT) - https://github.com/butter-cookie-kitkat/ButterQuestTracker
 ## X-License: MIT
+## X-Forking: Welcome. Keep LICENSE with both copyright lines (see FORKING.md)
 ## X-Credits: EllesmereUI skin look and colours from EllesmereUI by Ellesmere; Naowh Forever skin colour palettes and font from Naowh Forever by Naowh
 ## OptionalDeps: Ace3, Questie, EllesmereUI, NaowhForever, LibSharedMedia-3.0, SharedMedia
 ## SavedVariables: JTS_QuestTrackerDB

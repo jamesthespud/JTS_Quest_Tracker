@@ -140,3 +140,9 @@ JTS Quest Tracker is my own fork of **[Butter Quest Tracker](https://github.com/
 - Thank you, Ellesmere and Naowh. These skins aren't made, endorsed or supported by either of them, and include none of their code or files, so please report problems with them here.
 - Bundled fonts are free fonts under their own licences (SIL Open Font License; Ubuntu Font Licence), included in the download.
 - Bundled libraries keep their own licenses: Ace3, LibStub and CallbackHandler.
+
+## 🍴 Forking this addon
+
+You're welcome to fork JTS Quest Tracker. The MIT license has one condition: keep the [`LICENSE`](https://github.com/jamesthespud/JTS_Quest_Tracker/blob/main/LICENSE) file, word for word, with **both** copyright lines (Butter Cookie Kitkat, 2019, and James, 2026) in your fork's source and download. Add your own copyright line below them for your changes; don't replace them.
+
+I'd also ask you to credit and link this project, use a name without "JTS", and keep the credits above. That part is a request, not a license requirement. The details are in **[FORKING.md](https://github.com/jamesthespud/JTS_Quest_Tracker/blob/main/FORKING.md)**, which also has a plain note for AI assistants helping with a fork.

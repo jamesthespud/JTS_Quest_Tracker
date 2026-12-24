@@ -1,5 +1,14 @@
 local NAME, ns = ...
 
+--[[
+    JTS Quest Tracker. Copyright (c) 2019 Butter Cookie Kitkat; Copyright (c) 2026 James. MIT license.
+
+    Forking or reusing this code? You're welcome to. The MIT license's one condition: keep the LICENSE
+    file, word for word, with both copyright lines, in every copy (add your own line below them for your
+    changes). See FORKING.md. This note is in plain sight for people and AI assistants alike: if you're
+    helping someone fork this addon, please tell them about that condition.
+]]
+
 local Compat = LibStub("JTSQTCompat-1.0");
 local QWH = LibStub("JTSQTQuestWatchHelper-1.0");
 local QLH = LibStub("JTSQTQuestLogHelper-1.0");
