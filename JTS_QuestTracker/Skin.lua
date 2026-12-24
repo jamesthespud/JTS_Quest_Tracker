@@ -16,8 +16,14 @@ local _, ns = ...
                itself when it's installed (through its skinning API, so it follows the player's
                EllesmereUI theme live). Naowh Forever reads the colours of the Naowh Forever theme
                the player picked (panel, 1px border, text and accent) and its font, or uses Naowh
-               Forever's own default theme without it. Neither is made or endorsed by Ellesmere or
-               Naowh; they only match the look.
+               Forever's own default theme without it.
+
+    Credit: the EllesmereUI skin's look (flat near-black panel, accent line along the top, accent
+    zone names) and its fallback accent colours are Ellesmere's, from EllesmereUI and its quest
+    tracker (https://www.curseforge.com/wow/addons/ellesmereui). The Naowh Forever skin's palette (panel, line,
+    text and accent, and the default theme below) is Naowh's, from Naowh Forever
+    (https://github.com/naowh-gaming/NaowhForever). Thank you both. Neither skin is made or endorsed by
+    Ellesmere or Naowh, and no code or files of theirs are included.
 
     Modern doesn't replace any drawing code: the Classic code builds the rows as usual and this file
     restyles them right after. Pooled rows are reset every time they are handed out, so switching
@@ -129,7 +135,8 @@ local function euiAccent()
     return Compat.isForever and { r = 220 / 255, g = 167 / 255, b = 127 / 255 } or { r = 12 / 255, g = 210 / 255, b = 157 / 255 };
 end
 
--- Naowh Forever's default theme, for when it isn't installed (or is on a client it doesn't run on).
+-- Naowh Forever's default theme (Naowh's palette, credited above), for when it isn't installed or
+-- the client doesn't run it.
 local NAOWH_DEFAULT = {
     panel = { r = 0x1e / 255, g = 0x20 / 255, b = 0x22 / 255 },
     line = { r = 0x37 / 255, g = 0x3b / 255, b = 0x40 / 255 },
@@ -1000,8 +1007,8 @@ if JQT.AddWelcomeSection then
                 { key = "Classic", text = "The tracker as it has always looked." },
                 { key = "Modern", text = "Dark rounded panel, level badges, counts on the right." },
                 { key = "Minimal", text = "A faint panel and plain text. Nothing extra." },
-                { key = "Ellesmere", label = "EllesmereUI", text = "Matches EllesmereUI, in your EllesmereUI colours." },
-                { key = "Naowh", label = "Naowh Forever", text = "Matches Naowh Forever, in your Naowh Forever theme." },
+                { key = "Ellesmere", label = "EllesmereUI", text = "Ellesmere's EllesmereUI look, in your EllesmereUI colours." },
+                { key = "Naowh", label = "Naowh Forever", text = "Naowh's Naowh Forever look, in your Naowh Forever theme." },
             };
             local buttons = {};
             local half = (width - 40) / 3; -- three looks to a row
@@ -1060,7 +1067,7 @@ JQT.skinOptions = function()
     return {
         skin = {
             name = "Skin", order = 1, width = 1.0,
-            desc = "|cffffffffClassic|r: the tracker as it has always looked.\n|cffffffffModern|r: a dark rounded panel, level badges, quest type labels, counts on the right and rounded progress bars.\n|cffffffffMinimal|r: a faint panel and plain text, with no badges, labels or pills.\n|cffffffffEllesmereUI|r: a flat panel with a line along the top, in your EllesmereUI accent colour and font (when EllesmereUI is installed).\n|cffffffffNaowh Forever|r: a dark square panel with a thin border, in the colours and font of your Naowh Forever theme (when Naowh Forever is installed).\n\nThe EllesmereUI and Naowh Forever skins only match those addons' look; they aren't made by Ellesmere or Naowh. Their font is used while Font (Appearance > Text) is on Game Default.\n\nNew installs start on Modern; you can switch any time.",
+            desc = "|cffffffffClassic|r: the tracker as it has always looked.\n|cffffffffModern|r: a dark rounded panel, level badges, quest type labels, counts on the right and rounded progress bars.\n|cffffffffMinimal|r: a faint panel and plain text, with no badges, labels or pills.\n|cffffffffEllesmereUI|r: a flat panel with a line along the top, in your EllesmereUI accent colour and font (when EllesmereUI is installed).\n|cffffffffNaowh Forever|r: a dark square panel with a thin border, in the colours and font of your Naowh Forever theme (when Naowh Forever is installed).\n\nThanks to |cffffffffEllesmere|r (EllesmereUI) and |cffffffffNaowh|r (Naowh Forever): these skins use their looks and colour palettes. They aren't made or supported by Ellesmere or Naowh. Their font is used while Font (Appearance > Text) is on Game Default.\n\nNew installs start on Modern; you can switch any time.",
             type = "select", arg = "Skin",
             values = { Classic = "Classic", Modern = "Modern", Minimal = "Minimal", Ellesmere = "EllesmereUI", Naowh = "Naowh Forever" },
             sorting = { "Classic", "Modern", "Minimal", "Ellesmere", "Naowh" },

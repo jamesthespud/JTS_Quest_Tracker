@@ -375,7 +375,7 @@ end
 
 -- Extra lines for the "New in" page, per version (things without an on/off switch).
 local NEW_NOTES = {
-    ["3.2.0"] = "|cffffd100Also new:|r two more skins, |cffffffffEllesmereUI|r and |cffffffffNaowh Forever|r, to match those addons (General > Look)  ·  every color is on one |cffffffffColors|r page, and your header, zone and background colors work in Modern and Minimal too  ·  resizing in Edit Mode shows on the tracker as you drag",
+    ["3.2.0"] = "|cffffd100Also new:|r two more skins, |cffffffffEllesmereUI|r and |cffffffffNaowh Forever|r, using Ellesmere's and Naowh's colours (thank you both; General > Look)  ·  every color is on one |cffffffffColors|r page, and your header, zone and background colors work in Modern and Minimal too  ·  resizing in Edit Mode shows on the tracker as you drag",
     ["3.1.0"] = "|cffffd100Also new:|r right-click a quest to share it with whoever in your group doesn't have it  ·  |cffffffff/jtsqt bug|r opens a bug report ready to copy",
     ["3.0.0"] = "|cffffd100Also new:|r JTS Quest Tracker now runs on WoW Forever, Retail, Classic Era, TBC Anniversary and MoP Classic",
     ["2.2.0"] = "|cffffd100Also new:|r the settings have a |cffffffffSearch|r page and a tidier layout (General, Tracking, Questing, Appearance, Alerts & Group, Window)  ·  TomTom waypoints use Questie's location when WoW has none",

@@ -23,7 +23,7 @@ Part of the **JTS Suite**
 
 ## ✨ New in 3.2
 
-- **EllesmereUI and Naowh Forever skins:** two new looks to sit next to those addons. With either installed, the tracker takes its colours and font from it
+- **EllesmereUI and Naowh Forever skins:** two new looks to sit next to those addons. With either installed, the tracker takes its colours and font from it. Thanks to Ellesmere and Naowh for their palettes
 - **Focus button:** a small arrow in front of each quest focuses it with one click
 - **Colors page:** every colour in one place, and yours now work in the Modern and Minimal skins too
 - **Live resizing** in Edit Mode
@@ -359,7 +359,11 @@ The bundled fonts in `Fonts/` are free fonts used under their own licences (SIL 
   arrow and opening recipes in an open profession window came from **YourExBestFriend**'s fork of JTS Quest Tracker (JTS
   Questie Hook Fix). They were written again for this version.
 - Bundled libraries keep their own licenses: Ace3 including AceDBOptions and AceSerializer (see [`Libs/Ace3-LICENSE.txt`](Libs/Ace3-LICENSE.txt)), LibStub and CallbackHandler.
-- The EllesmereUI and Naowh Forever skins are made to match those addons. They aren't made, endorsed or supported by Ellesmere or
-  Naowh, and use none of their code or files. With EllesmereUI or Naowh Forever installed, the colours and font come from that addon
-  while it runs (EllesmereUI through its skinning API).
+- The **EllesmereUI** skin's look and colours come from **Ellesmere**'s [EllesmereUI](https://www.curseforge.com/wow/addons/ellesmereui) and its quest tracker: the flat
+  near-black panel, the accent line along the top and the accent colours. With EllesmereUI installed, the colours and font
+  come straight from EllesmereUI through its skinning API.
+- The **Naowh Forever** skin's colour palettes (panel, border, text and accent, for each theme) and font come from **Naowh**'s
+  [Naowh Forever](https://github.com/naowh-gaming/NaowhForever). With Naowh Forever installed, they come straight from the theme you picked there.
+- Thank you, Ellesmere and Naowh. These skins aren't made, endorsed or supported by either of them, and include none of
+  their code or files, so please report problems with them here.
 - "Butter Quest Tracker" is the original author's name for their addon; it is used here only to credit the source of this fork.

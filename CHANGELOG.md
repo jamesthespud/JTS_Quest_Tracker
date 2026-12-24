@@ -18,7 +18,7 @@
 ### Thanks
 The ideas for the focus button, the Colors page, colours in Modern, live resizing, clearing the TomTom arrow and opening recipes in an open window came from **YourExBestFriend**'s fork, JTS Questie Hook Fix. They were written again for this version.
 
-The EllesmereUI and Naowh Forever skins only match those addons' look. They aren't made or endorsed by Ellesmere or Naowh.
+The EllesmereUI skin's look and colours come from **Ellesmere**'s [EllesmereUI](https://www.curseforge.com/wow/addons/ellesmereui) and its quest tracker, and the Naowh Forever skin's colour palettes and font from **Naowh**'s [Naowh Forever](https://github.com/naowh-gaming/NaowhForever). Thank you both. The skins aren't made, endorsed or supported by Ellesmere or Naowh, and include none of their code or files, so please report problems with them here.
 
 The welcome screen shows what's new when you log in.
 

@@ -656,6 +656,12 @@ local function advancedCategory()
 
         spacer8 = Spacer(),
         advert = O{ name = L('SETTINGS_ADVERT_TEXT'), type = "description", fontSize = "medium" },
+        spacer9 = Spacer(),
+        skinCredits = O{ type = "description", fontSize = "medium",
+            name = "|cffffd100Thanks|r\n" ..
+                "The |cffffffffEllesmereUI|r skin's look and colours come from |cffffffffEllesmere|r's EllesmereUI and its quest tracker. With EllesmereUI installed, its colours and font come straight from EllesmereUI: https://www.curseforge.com/wow/addons/ellesmereui" .. "\n\n" ..
+                "The |cffffffffNaowh Forever|r skin's colours and font come from |cffffffffNaowh|r's Naowh Forever and its themes: https://github.com/naowh-gaming/NaowhForever" .. "\n\n" ..
+                "Thank you both for letting other addons match your work. These skins aren't made, endorsed or supported by Ellesmere or Naowh, so please report problems with them to James." },
     });
 end
 
