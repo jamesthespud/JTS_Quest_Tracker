@@ -1,9 +1,9 @@
 ## JTS Quest Tracker 3.2.0
 
 ### New
-- **EllesmereUI and NaowhUI skins.** Two new looks in General > Look, made to sit next to those UIs.
+- **EllesmereUI and Naowh Forever skins.** Two new looks in General > Look, made to sit next to those addons.
   - **EllesmereUI:** a flat near-black panel with a thin line along the top, and the header and zone names in the accent colour. If you have EllesmereUI, the accent colour and font come from your EllesmereUI theme and change along with it. Without it, it uses EllesmereUI's default colours.
-  - **NaowhUI:** a dark square panel with a 1px black border, and zone names in your class colour. It uses Naowh's Avant Garde font if SharedMedia or EllesmereUI has it.
+  - **Naowh Forever:** a dark square panel with a 1px border, and zone names in the accent colour. With Naowh Forever installed, the colours and font come from the theme you picked there (Naowh, Midnight, Slate and the rest). Without it, it uses Naowh Forever's default colours.
   - Both have their own Panel Opacity. Your own Font, Accent Color and other colours still win over the skin's.
 - **Focus button.** A small arrow in front of each quest focuses it with one click, and lights up on the focused quest. Middle-click still works. Turn it off in Questing > Quest Focus.
 - **Colors page.** Every colour in the settings is in one place now, with a **Reset Colors** button that leaves everything else alone. The focused quest highlight has its own colour and opacity.
@@ -18,7 +18,7 @@
 ### Thanks
 The ideas for the focus button, the Colors page, colours in Modern, live resizing, clearing the TomTom arrow and opening recipes in an open window came from **YourExBestFriend**'s fork, JTS Questie Hook Fix. They were written again for this version.
 
-The EllesmereUI and NaowhUI skins only match those UIs' look. They aren't made or endorsed by Ellesmere or Naowh.
+The EllesmereUI and Naowh Forever skins only match those addons' look. They aren't made or endorsed by Ellesmere or Naowh.
 
 The welcome screen shows what's new when you log in.
 

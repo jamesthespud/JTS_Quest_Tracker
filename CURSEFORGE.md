@@ -10,7 +10,7 @@ Part of the **JTS Suite**.
 
 ## ✨ New in 3.2
 
-- **EllesmereUI and NaowhUI skins:** two new looks to sit next to those UIs. With EllesmereUI installed, the tracker takes its accent colour and font from it
+- **EllesmereUI and Naowh Forever skins:** two new looks to sit next to those addons. With either installed, the tracker takes its colours and font from it
 - **Focus button:** a small arrow in front of each quest focuses it with one click
 - **Colors page:** every colour in one place, and yours now work in the Modern and Minimal skins too
 - **Live resizing** in Edit Mode
@@ -58,7 +58,7 @@ The settings and the welcome screen only show what your version of the game can 
 - **Modern:** dark rounded panel, level badges, quest type labels, rounded progress bars
 - **Minimal:** a faint panel and plain text
 - **EllesmereUI:** a flat panel with a line along the top, in your EllesmereUI accent colour and font
-- **NaowhUI:** a dark square panel with a thin black border and class colour accents
+- **Naowh Forever:** a dark square panel with a thin border, in your Naowh Forever theme's colours and font
 - **Classic:** the original look
 - Fonts (nine extra ones included), colours, sizes, outlines, spacing and **Tracker Scale**
 
@@ -135,6 +135,6 @@ JTS Quest Tracker is my own fork of **[Butter Quest Tracker](https://github.com/
 - Fork and changes © 2026 James, MIT license. Source code: **[GitHub](https://github.com/jamesthespud/JTS_Quest_Tracker)**
 - Ideas for the Minimal skin, the Ready to Turn In section, Turned In Today, Edit Mode support and the Questie location for TomTom came from **Waltrapalo**'s fork (with testing by Torut), written again for this version.
 - Ideas for the focus button, the Colors page, colours in the Modern skin, live resizing in Edit Mode, clearing the TomTom arrow and opening recipes in an open profession window came from **YourExBestFriend**'s fork of JTS Quest Tracker (JTS Questie Hook Fix). They were written again for this version.
-- The EllesmereUI and NaowhUI skins are made to match those UIs. They aren't made, endorsed or supported by Ellesmere or Naowh, and use none of their code or files. With EllesmereUI installed, the colours and font come from EllesmereUI through its skinning API.
+- The EllesmereUI and Naowh Forever skins are made to match those addons. They aren't made, endorsed or supported by Ellesmere or Naowh, and use none of their code or files. With EllesmereUI or Naowh Forever installed, the colours and font come from that addon while it runs (EllesmereUI through its skinning API).
 - Bundled fonts are free fonts under their own licences (SIL Open Font License; Ubuntu Font Licence), included in the download.
 - Bundled libraries keep their own licenses: Ace3, LibStub and CallbackHandler.

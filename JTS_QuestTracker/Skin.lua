@@ -11,12 +11,13 @@ local _, ns = ...
       Minimal: (2.2, idea from Waltrapalo's fork) the Modern layout pared back: a faint panel with
                no border, plain text instead of badges, labels and pills, zone names with -/+ to
                show whether they're open, and progress bars only if you want them.
-      EllesmereUI and NaowhUI: (3.2) the Minimal layout on a flat, square panel, made to sit next to
-               those UIs. EllesmereUI takes its accent colour and font from EllesmereUI itself when
-               it's installed (through its skinning API, so it follows the player's EllesmereUI
-               theme live). NaowhUI is a dark panel with a 1px black border, class colour accents and
-               Naowh's Avant Garde font when SharedMedia or EllesmereUI has it. Neither is made or
-               endorsed by Ellesmere or Naowh; they only match the look.
+      EllesmereUI and Naowh Forever: (3.2) the Minimal layout on a flat, square panel, made to sit
+               next to those addons. EllesmereUI takes its accent colour and font from EllesmereUI
+               itself when it's installed (through its skinning API, so it follows the player's
+               EllesmereUI theme live). Naowh Forever reads the colours of the Naowh Forever theme
+               the player picked (panel, 1px border, text and accent) and its font, or uses Naowh
+               Forever's own default theme without it. Neither is made or endorsed by Ellesmere or
+               Naowh; they only match the look.
 
     Modern doesn't replace any drawing code: the Classic code builds the rows as usual and this file
     restyles them right after. Pooled rows are reset every time they are handed out, so switching
@@ -50,8 +51,8 @@ local LOOKS = {
     Minimal = { plain = true, opacity = "MinimalOpacity", opacityDefault = 0.45 },
     Ellesmere = { plain = true, flat = true, bars = true, opacity = "EllesmereOpacity", opacityDefault = 0.75,
         panel = { r = 0.035, g = 0.035, b = 0.035 }, topLine = true },
-    Naowh = { plain = true, flat = true, bars = true, opacity = "NaowhOpacity", opacityDefault = 0.85,
-        panel = { r = 0.06, g = 0.06, b = 0.06 }, pixelBorder = true },
+    Naowh = { plain = true, flat = true, bars = true, opacity = "NaowhOpacity", opacityDefault = 0.97,
+        pixelBorder = true },
 };
 
 function JQT:GetSkinLook()
@@ -63,7 +64,7 @@ function JQT:IsModernSkin()
     return self:GetSkinLook() ~= nil;
 end
 
--- Minimal's layout (also used by the EllesmereUI and NaowhUI skins).
+-- Minimal's layout (also used by the EllesmereUI and Naowh Forever skins).
 function JQT:IsMinimalSkin()
     local look = self:GetSkinLook();
     return look ~= nil and look.plain == true;
@@ -71,6 +72,17 @@ end
 
 local function look()
     return JQT:GetSkinLook() or LOOKS.Modern;
+end
+
+-- The skin's panel and text colours (Naowh Forever's come from its theme).
+local function skinPanel()
+    local l = look();
+    return (l.panelColor and l.panelColor()) or l.panel or PANEL;
+end
+
+local function skinText()
+    local l = look();
+    return (l.text and l.text()) or TEXT;
 end
 
 local function panelOpacity()
@@ -87,7 +99,7 @@ local function hexColor(hex, fallback)
 end
 
 -- ---------------------------------------------------------------------------
--- EllesmereUI and NaowhUI: colours and fonts from the UI you play with
+-- EllesmereUI and Naowh Forever: colours and fonts from the addon you play with
 -- ---------------------------------------------------------------------------
 
 local euiSkin; -- EllesmereUI's skinning API, once it has handed it to us
@@ -117,16 +129,37 @@ local function euiAccent()
     return Compat.isForever and { r = 220 / 255, g = 167 / 255, b = 127 / 255 } or { r = 12 / 255, g = 210 / 255, b = 157 / 255 };
 end
 
-local function classColor()
-    local _, class = UnitClass("player");
-    local c = class and ((C_ClassColor and C_ClassColor.GetClassColor and C_ClassColor.GetClassColor(class))
-        or (RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]));
+-- Naowh Forever's default theme, for when it isn't installed (or is on a client it doesn't run on).
+local NAOWH_DEFAULT = {
+    panel = { r = 0x1e / 255, g = 0x20 / 255, b = 0x22 / 255 },
+    line = { r = 0x37 / 255, g = 0x3b / 255, b = 0x40 / 255 },
+    fg = { r = 0xf0 / 255, g = 0xf1 / 255, b = 0xf3 / 255 },
+    accent = { r = 0x00 / 255, g = 0x91 / 255, b = 0xed / 255 },
+};
 
-    return c and { r = c.r, g = c.g, b = c.b } or { r = 1, g = 1, b = 1 };
+-- One colour of the Naowh Forever theme the player picked (Naowh, Midnight, Slate, ...).
+local function naowhColor(key)
+    local theme = type(NaowhForever) == "table" and type(NaowhForever.THEME) == "table" and NaowhForever.THEME;
+    local c = theme and theme[key];
+    if type(c) == "table" and tonumber(c.r) and tonumber(c.g) and tonumber(c.b) then
+        return { r = c.r, g = c.g, b = c.b };
+    end
+
+    return NAOWH_DEFAULT[key];
 end
 
 LOOKS.Ellesmere.accent = euiAccent;
-LOOKS.Naowh.accent = classColor;
+LOOKS.Naowh.accent = function() return naowhColor("accent") end;
+LOOKS.Naowh.panelColor = function() return naowhColor("panel") end;
+LOOKS.Naowh.borderColor = function() return naowhColor("line") end;
+LOOKS.Naowh.text = function() return naowhColor("fg") end;
+
+-- A theme picked in Naowh Forever repaints the tracker too.
+if type(NaowhForever) == "table" and type(NaowhForever.ApplyThemeColors) == "function" then
+    hooksecurefunc(NaowhForever, "ApplyThemeColors", function()
+        if JQT.db and JQT.db.profile.Skin == "Naowh" and JQT.tracker then JQT:ApplySkin() end
+    end);
+end
 
 -- EllesmereUI's font when it's installed (the one the player picked there), or Expressway, which
 -- EllesmereUI and ElvUI both share through SharedMedia, or our own narrow sans.
@@ -139,10 +172,15 @@ LOOKS.Ellesmere.font = function()
     return lsmFont("Expressway") or (FONT_DIR .. "BarlowSemiCondensed-Medium.ttf");
 end
 
--- Naowh's Avant Garde (EllesmereUI ships a copy, and Naowh's own media registers it), or our
--- closest font.
+-- The font picked in Naowh Forever (the Naowh font unless changed there), or the Naowh font from
+-- SharedMedia, or our closest font.
 LOOKS.Naowh.font = function()
-    return lsmFont("Avant Garde", "Avant Garde Naowh", "Naowh") or (FONT_DIR .. "TitilliumWeb-SemiBold.ttf");
+    if type(NaowhForever) == "table" and type(NaowhForever.UIFontPath) == "function" then
+        local ok, path = pcall(NaowhForever.UIFontPath);
+        if ok and type(path) == "string" and path ~= "" then return path end
+    end
+
+    return lsmFont("Naowh", "Avant Garde") or (FONT_DIR .. "TitilliumWeb-SemiBold.ttf");
 end
 
 -- Hands our tracker to EllesmereUI's skinning, which players can switch off per addon there (Blizzard
@@ -475,7 +513,7 @@ end
 -- The panel
 -- ---------------------------------------------------------------------------
 
--- EllesmereUI's line along the top, or NaowhUI's 1px black border.
+-- EllesmereUI's line along the top, or Naowh Forever's 1px border.
 local function edges(background, l)
     if background.topLine then background.topLine:Hide() end
     if background.pixelBorder then
@@ -500,8 +538,9 @@ local function edges(background, l)
         end
 
         local top, bottom, left, right = unpack(background.pixelBorder);
+        local c = (l.borderColor and l.borderColor()) or { r = 0, g = 0, b = 0 };
         for _, edge in ipairs(background.pixelBorder) do
-            edge:SetColorTexture(0, 0, 0, 1);
+            edge:SetColorTexture(c.r, c.g, c.b, 1);
             edge:ClearAllPoints();
             edge:Show();
         end
@@ -524,7 +563,7 @@ local function modernPanel(background)
     end
 
     -- How solid it is comes from Panel Opacity, not from the colour's own transparency.
-    local panel = chosenColor("BackgroundColor", l.panel or PANEL);
+    local panel = chosenColor("BackgroundColor", skinPanel());
     background.texture:SetVertexColor(panel.r, panel.g, panel.b, panelOpacity());
     background.texture:Show();
 
@@ -579,7 +618,7 @@ function JQT:ApplySkin()
     if not self.tracker then return end
 
     hookPanel(self.tracker);
-    -- The EllesmereUI and NaowhUI skins bring their own font.
+    -- The EllesmereUI and Naowh Forever skins bring their own font.
     if self.ApplyTextStyle then self:ApplyTextStyle() end
 
     local p = self.db.profile;
@@ -660,7 +699,7 @@ local function styleTrackerHeader(self, trackerContainer, visible, questCount)
         if summary then label = label .. "  " .. self:GetStatusColorCode("complete") .. summary .. "|r" end
 
         font:SetLabel(label);
-        local color = chosenColor("TrackerHeaderFontColor", look().topLine and accent() or TEXT);
+        local color = chosenColor("TrackerHeaderFontColor", look().topLine and accent() or skinText());
         font:SetColor(color);
         font:SetHoverColor(color);
         font:ModernAccent(accent());
@@ -703,7 +742,7 @@ function JQT:StyleStickyHeader(sticky, visible, questCount)
     local summary = self.db.profile.TurnInXPSummary and self.GetTurnInSummaryText and self:GetTurnInSummaryText();
     if summary then label = label .. "  " .. self:GetStatusColorCode("complete") .. summary .. "|r" end
 
-    local headerColor = chosenColor("TrackerHeaderFontColor", look().topLine and accent() or TEXT);
+    local headerColor = chosenColor("TrackerHeaderFontColor", look().topLine and accent() or skinText());
     font:SetLabel(label);
     font:SetColor(headerColor);
     font:SetHoverColor(headerColor);
@@ -715,7 +754,7 @@ function JQT:StyleStickyHeader(sticky, visible, questCount)
 
     -- Solid, so the rows scrolling underneath don't show through (Minimal: nearly, to suit its faint panel).
     local alpha = minimal and math.min(1, panelOpacity() + 0.45) or 1;
-    local panel = chosenColor("BackgroundColor", look().panel or PANEL);
+    local panel = chosenColor("BackgroundColor", skinPanel());
     sticky.bg:SetColorTexture(panel.r, panel.g, panel.b, alpha);
     sticky:SetHeight((font:GetRealHeight() or 12) + 14);
 end
@@ -750,7 +789,7 @@ local function styleZoneHeader(self, zone, questsInZone)
         if self:IsReadySection(zone) then
             font:SetColor(self:GetStatusColor("complete"));
         else
-            -- EllesmereUI and NaowhUI colour zone names with their accent.
+            -- EllesmereUI and Naowh Forever colour zone names with their accent.
             font:SetColor(chosenColor("ZoneHeaderFontColor", look().accent and accent() or ZONE));
         end
         font:SetHoverColor(TEXT);
@@ -962,7 +1001,7 @@ if JQT.AddWelcomeSection then
                 { key = "Modern", text = "Dark rounded panel, level badges, counts on the right." },
                 { key = "Minimal", text = "A faint panel and plain text. Nothing extra." },
                 { key = "Ellesmere", label = "EllesmereUI", text = "Matches EllesmereUI, in your EllesmereUI colours." },
-                { key = "Naowh", label = "NaowhUI", text = "Dark and square, to sit with NaowhUI." },
+                { key = "Naowh", label = "Naowh Forever", text = "Matches Naowh Forever, in your Naowh Forever theme." },
             };
             local buttons = {};
             local half = (width - 40) / 3; -- three looks to a row
@@ -1021,9 +1060,9 @@ JQT.skinOptions = function()
     return {
         skin = {
             name = "Skin", order = 1, width = 1.0,
-            desc = "|cffffffffClassic|r: the tracker as it has always looked.\n|cffffffffModern|r: a dark rounded panel, level badges, quest type labels, counts on the right and rounded progress bars.\n|cffffffffMinimal|r: a faint panel and plain text, with no badges, labels or pills.\n|cffffffffEllesmereUI|r: a flat panel with a line along the top, in your EllesmereUI accent colour and font (when EllesmereUI is installed).\n|cffffffffNaowhUI|r: a dark square panel with a thin black border, class colour accents and Naowh's font, if you have it.\n\nThe EllesmereUI and NaowhUI skins only match those UIs' look; they aren't made by Ellesmere or Naowh. Their font is used while Font (Appearance > Text) is on Game Default.\n\nNew installs start on Modern; you can switch any time.",
+            desc = "|cffffffffClassic|r: the tracker as it has always looked.\n|cffffffffModern|r: a dark rounded panel, level badges, quest type labels, counts on the right and rounded progress bars.\n|cffffffffMinimal|r: a faint panel and plain text, with no badges, labels or pills.\n|cffffffffEllesmereUI|r: a flat panel with a line along the top, in your EllesmereUI accent colour and font (when EllesmereUI is installed).\n|cffffffffNaowh Forever|r: a dark square panel with a thin border, in the colours and font of your Naowh Forever theme (when Naowh Forever is installed).\n\nThe EllesmereUI and Naowh Forever skins only match those addons' look; they aren't made by Ellesmere or Naowh. Their font is used while Font (Appearance > Text) is on Game Default.\n\nNew installs start on Modern; you can switch any time.",
             type = "select", arg = "Skin",
-            values = { Classic = "Classic", Modern = "Modern", Minimal = "Minimal", Ellesmere = "EllesmereUI", Naowh = "NaowhUI" },
+            values = { Classic = "Classic", Modern = "Modern", Minimal = "Minimal", Ellesmere = "EllesmereUI", Naowh = "Naowh Forever" },
             sorting = { "Classic", "Modern", "Minimal", "Ellesmere", "Naowh" },
             set = set
         },
