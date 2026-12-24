@@ -261,7 +261,7 @@ local FEATURES = {
     -- 2.0.6
     {
         title = "Colour Quest Names by Difficulty", group = "Tracker", added = "2.0.6",
-        text = "Now in the Modern skin too. Untick to use your own colour (Appearance > Quest Names).",
+        text = "Now in the Modern skin too. Untick to use your own colour (Colors).",
         get = function() return p().ColorHeadersByDifficultyLevel ~= false end,
         set = function(v) p().ColorHeadersByDifficultyLevel = v; refresh() end
     },
@@ -295,6 +295,14 @@ local FEATURES = {
         text = "Daily and weekly quests say when they reset, like  |cff9e9e9eDaily · resets in 4h 12m|r.",
         get = function() return p().ShowResetTimers ~= false end,
         set = function(v) p().ShowResetTimers = v; refresh() end
+    },
+
+    -- 3.2.0
+    {
+        title = "Focus Button", group = "Questing", added = "3.2.0",
+        text = "A small arrow in front of each quest: click it to focus that quest, click again to stop.",
+        get = function() return p().ShowFocusButton ~= false end,
+        set = function(v) p().ShowFocusButton = v; refresh() end
     },
 
     -- 3.0.0
@@ -367,6 +375,7 @@ end
 
 -- Extra lines for the "New in" page, per version (things without an on/off switch).
 local NEW_NOTES = {
+    ["3.2.0"] = "|cffffd100Also new:|r every color is on one |cffffffffColors|r page, and your header, zone and background colors work in Modern and Minimal too  ·  resizing in Edit Mode shows on the tracker as you drag",
     ["3.1.0"] = "|cffffd100Also new:|r right-click a quest to share it with whoever in your group doesn't have it  ·  |cffffffff/jtsqt bug|r opens a bug report ready to copy",
     ["3.0.0"] = "|cffffd100Also new:|r JTS Quest Tracker now runs on WoW Forever, Retail, Classic Era, TBC Anniversary and MoP Classic",
     ["2.2.0"] = "|cffffd100Also new:|r the settings have a |cffffffffSearch|r page and a tidier layout (General, Tracking, Questing, Appearance, Alerts & Group, Window)  ·  TomTom waypoints use Questie's location when WoW has none",

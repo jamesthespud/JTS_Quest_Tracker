@@ -346,7 +346,9 @@ function JQT:LayoutQuestItems()
             if onRight then
                 point, x = "TOPLEFT", (tracker:GetRight() * tracker:GetEffectiveScale() / uiScale) + 4;
             else
-                point, x = "TOPRIGHT", (container:GetLeft() * scale) - 4;
+                -- Left of the focus button, if there is one (FocusButton.lua).
+                local room = JQT.GetFocusButtonRoom and JQT:GetFocusButtonRoom() or 0;
+                point, x = "TOPRIGHT", ((container:GetLeft() - room) * scale) - 4;
             end
 
             -- Only touch the button when something actually moved.

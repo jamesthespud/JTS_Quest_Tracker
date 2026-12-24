@@ -64,8 +64,9 @@ local function On(arg) return function() return JQT.db.profile[arg] end end
 
 -- Colors are saved as "RRGGBB" or "AARRGGBB" hex strings.
 local function GetColor(info)
-    local hex = JQT.db.profile[info.arg]:gsub("#", "");
+    local hex = tostring(JQT.db.profile[info.arg]):gsub("#", "");
     local a = 1;
+    if hex:find("%X") or (#hex ~= 6 and #hex ~= 8) then hex = "FFFFFF" end
 
     if #hex == 8 then
         a, hex = tonumber(hex:sub(1, 2), 16) / 255, hex:sub(3);
@@ -85,9 +86,10 @@ local function FontSize(arg, max, disabled)
         set = SetAndRefreshView, disabled = disabled };
 end
 
-local function FontColor(arg, disabled)
-    return O{ name = L('SETTINGS_FONT_COLOR_NAME'), arg = arg, type = "color", hasAlpha = false, get = GetColor,
-        set = function(info, r, g, b) SetColor(info, r, g, b); JQT:RefreshView(); end, disabled = disabled };
+-- One colour on the Colors page. ApplySkin repaints the background too.
+local function ColorPicker(arg, name, desc, disabled, hasAlpha)
+    return O{ name = name, desc = desc, arg = arg, type = "color", hasAlpha = hasAlpha or false, width = 1.2, get = GetColor,
+        set = function(info, r, g, b, a) SetColor(info, r, g, b, hasAlpha and a or nil); JQT:ApplySkin(); end, disabled = disabled };
 end
 
 -- A dropdown whose choices come from a function returning values, sorting.
@@ -318,13 +320,11 @@ local function questingCategory()
 end
 
 -- ---------------------------------------------------------------------------
--- Appearance: text, colours, headers, quest names and objectives
+-- Appearance: text, headers, quest names and objectives
 -- ---------------------------------------------------------------------------
 
 local function appearanceCategory()
     local fontValues, fontOrder = Choices(function() return JQT:GetFontChoices() end);
-
-    local cbValues, cbOrder = Choices(function() return JQT:GetColorBlindModeValues() end);
 
     return Category("Appearance", 4, {
         textStyleSettings = Group("Text", {
@@ -339,16 +339,6 @@ local function appearanceCategory()
             textShadow = O{ name = "Shadow", desc = "\"Default\" keeps the game's own text shadow.",
                 arg = "TextShadow", type = "select", width = 1.2,
                 values = { Default = "Default", Strong = "Strong", Off = "Off" }, set = SetAndRefreshView },
-        }),
-
-        colorBlindSettings = Group("Color Blind Mode", {
-            colorBlindMode = O{ name = "Color Blind Mode",
-                desc = "Swaps every color the tracker uses to show meaning (quest difficulty, objective progress, progress bars, Ready to Turn In, Failed and the complete flash) for colors that stay easy to tell apart with your type of color vision. Your own text colors are not changed.\n\nIf you use the game's own color blind filter, use that or this mode, not both.",
-                arg = "ColorBlindMode", type = "select", width = 2.3, values = cbValues, sorting = cbOrder, set = SetAndRefreshView },
-            difficultyMarkers = O{ name = "Difficulty Markers",
-                desc = "Adds a mark after each quest name so you can see its difficulty without relying on color:\n\n|cffffffff!!|r  very hard\n|cffffffff!|r  hard\n(nothing)  normal\n|cffffffff-|r  easy\n|cffffffff--|r  too easy\n\n|cffffffffAuto|r turns them on for the no-color modes (Achromatopsia, Blue Cone Monochromacy, Achromatomaly).",
-                arg = "DifficultyMarkers", type = "select", width = 1.2,
-                values = { Auto = "Auto", On = "On", Off = "Off" }, sorting = { "Auto", "On", "Off" }, set = SetAndRefreshView },
         }),
 
         trackerHeaderSettings = Group("Tracker Header", {
@@ -368,8 +358,6 @@ local function appearanceCategory()
                 set = SetAndRefreshView, disabled = Off("TrackerHeaderEnabled") },
             spacer2 = Spacer(),
             fontSize = FontSize("TrackerHeaderFontSize", 20, Off("TrackerHeaderEnabled")),
-            spacer3 = Spacer(1.1),
-            fontColor = FontColor("TrackerHeaderFontColor", Off("TrackerHeaderEnabled")),
             spacer4 = Spacer(),
         }, Extra("logWarningOptions", "turnInOptions", "stickyHeaderOptions")),
 
@@ -383,8 +371,6 @@ local function appearanceCategory()
                 arg = "ZoneHeaderQuestCount", type = "toggle", width = 1.4, set = SetAndRefreshView, disabled = Off("ZoneHeaderEnabled") },
             spacer2 = Spacer(),
             fontSize = FontSize("ZoneHeaderFontSize", 24, Off("ZoneHeaderEnabled")),
-            spacer3 = Spacer(1.1),
-            fontColor = FontColor("ZoneHeaderFontColor", Off("ZoneHeaderEnabled")),
             spacer4 = Spacer(),
         }, Extra("zoneOptions", "turnedInTodayOptions")),
 
@@ -407,11 +393,6 @@ local function appearanceCategory()
                 arg = "QuestNameSpacing", type = "range", min = 0, max = 8, step = 1, width = 1.4,
                 set = SetAndRefreshView },
             spacer2 = Spacer(),
-            colorHeadersByDifficultyLevel = O{ name = L('SETTINGS_COLOR_HEADERS_BY_DIFFICULTY_NAME'), desc = L('SETTINGS_COLOR_HEADERS_BY_DIFFICULTY_DESC'),
-                arg = "ColorHeadersByDifficultyLevel", type = "toggle", width = 1.4, set = SetAndRefreshView },
-            spacer3 = Spacer(0.7),
-            fontColor = FontColor("QuestHeaderFontColor", On("ColorHeadersByDifficultyLevel")),
-            spacer4 = Spacer(),
             fontSize = FontSize("QuestHeaderFontSize"),
             spacer5 = Spacer(1.1),
             questPadding = O{ name = L('SETTINGS_QUEST_PADDING_NAME'), arg = "QuestPadding", type = "range",
@@ -422,11 +403,6 @@ local function appearanceCategory()
         objectiveSettings = Group("Objectives", {
             fontSize = FontSize("ObjectiveFontSize"),
             spacer3 = Spacer(1.1),
-            fontColor = FontColor("ObjectiveFontColor", On("ObjectiveColorByProgress")),
-            spacerExtras = Spacer(),
-            colorByProgress = O{ name = "Color by Progress",
-                desc = "Colors each objective from red (just started) through yellow to green (done). Color Blind Mode swaps these for colors you can tell apart.",
-                arg = "ObjectiveColorByProgress", type = "toggle", width = 1.4, set = SetAndRefreshView },
             progressBars = O{ name = "Progress Bars", desc = "Draws a thin bar under objectives that count something, like 5/20.",
                 arg = "ObjectiveProgressBars", type = "toggle", width = 1.4, set = SetAndRefreshView },
             progressBarHeight = O{ name = "Progress Bar Thickness", desc = "How thick the progress bars are, in pixels. Default is 3.",
@@ -440,11 +416,75 @@ local function appearanceCategory()
 end
 
 -- ---------------------------------------------------------------------------
+-- Colors: every colour in one place (3.2, idea from YourExBestFriend's fork)
+-- ---------------------------------------------------------------------------
+
+local COLOR_SETTINGS = {
+    "TrackerHeaderFontColor", "ZoneHeaderFontColor", "QuestHeaderFontColor", "ObjectiveFontColor",
+    "ColorHeadersByDifficultyLevel", "ObjectiveColorByProgress",
+    "BackgroundColor", "ModernAccent", "FocusHighlightColor", "FocusHighlightOpacity",
+};
+
+local function colorsCategory()
+    local cbValues, cbOrder = Choices(function() return JQT:GetColorBlindModeValues() end);
+    local function notModern() return not JQT:IsModernSkin() end
+
+    return Category("Colors", 5, {
+        textColors = Group("Text", {
+            note = O{ type = "description", fontSize = "medium",
+                name = "The Modern and Minimal skins have their own header, zone and background colors. They use yours once you change them here." },
+            trackerHeader = ColorPicker("TrackerHeaderFontColor", "Tracker Header", "The \"Quests\" header at the top.", Off("TrackerHeaderEnabled")),
+            zoneHeader = ColorPicker("ZoneHeaderFontColor", "Zone Headers", "The names of the zones.", Off("ZoneHeaderEnabled")),
+            spacer1 = Spacer(),
+            questNames = ColorPicker("QuestHeaderFontColor", "Quest Names", "Used when Color by Difficulty is off.", On("ColorHeadersByDifficultyLevel")),
+            colorHeadersByDifficultyLevel = O{ name = L('SETTINGS_COLOR_HEADERS_BY_DIFFICULTY_NAME'), desc = L('SETTINGS_COLOR_HEADERS_BY_DIFFICULTY_DESC'),
+                arg = "ColorHeadersByDifficultyLevel", type = "toggle", width = 1.4, set = SetAndRefreshView },
+            spacer2 = Spacer(),
+            objectives = ColorPicker("ObjectiveFontColor", "Objectives", "Used when Color by Progress is off.", On("ObjectiveColorByProgress")),
+            colorByProgress = O{ name = "Color by Progress",
+                desc = "Colors each objective from red (just started) through yellow to green (done). Color Blind Mode swaps these for colors you can tell apart.",
+                arg = "ObjectiveColorByProgress", type = "toggle", width = 1.4, set = SetAndRefreshView },
+        }),
+
+        panelColors = Group("Background and Highlights", {
+            background = ColorPicker("BackgroundColor", L('SETTINGS_BACKGROUND_COLOR_NAME'),
+                "The background color of the tracker. In the Modern and Minimal skins, Panel Opacity (General > Look) sets how solid it is.", nil, true),
+            accent = ColorPicker("ModernAccent", "Accent Color", "The bar next to the tracker header in the Modern and Minimal skins.", notModern),
+            spacer1 = Spacer(),
+            focusHighlight = ColorPicker("FocusHighlightColor", "Focused Quest Highlight", "Behind the focused quest in the Modern and Minimal skins.", notModern),
+            focusHighlightOpacity = O{ name = "Highlight Opacity", desc = "How solid the focused quest highlight is. Default is 5%.",
+                arg = "FocusHighlightOpacity", type = "range", width = 1.4, min = 0, max = 0.6, step = 0.01, isPercent = true,
+                set = SetAndRefreshView, disabled = notModern },
+        }),
+
+        colorBlindSettings = Group("Color Blind Mode", {
+            colorBlindMode = O{ name = "Color Blind Mode",
+                desc = "Swaps every color the tracker uses to show meaning (quest difficulty, objective progress, progress bars, Ready to Turn In, Failed and the complete flash) for colors that stay easy to tell apart with your type of color vision. Your own text colors are not changed.\n\nIf you use the game's own color blind filter, use that or this mode, not both.",
+                arg = "ColorBlindMode", type = "select", width = 2.3, values = cbValues, sorting = cbOrder, set = SetAndRefreshView },
+            difficultyMarkers = O{ name = "Difficulty Markers",
+                desc = "Adds a mark after each quest name so you can see its difficulty without relying on color:\n\n|cffffffff!!|r  very hard\n|cffffffff!|r  hard\n(nothing)  normal\n|cffffffff-|r  easy\n|cffffffff--|r  too easy\n\n|cffffffffAuto|r turns them on for the no-color modes (Achromatopsia, Blue Cone Monochromacy, Achromatomaly).",
+                arg = "DifficultyMarkers", type = "select", width = 1.2,
+                values = { Auto = "Auto", On = "On", Off = "Off" }, sorting = { "Auto", "On", "Off" }, set = SetAndRefreshView },
+        }),
+
+        resetColors = Group("Reset", {
+            reset = O{ name = "Reset Colors", type = "execute", width = 1.2,
+                desc = "Puts every color on this page back to its default. Color Blind Mode and everything else stay as they are.",
+                confirm = true, confirmText = "Put every tracker color back to its default?",
+                func = function()
+                    for _, key in ipairs(COLOR_SETTINGS) do JQT.db.profile[key] = ns.CONSTANTS.DB_DEFAULTS.profile[key] end
+                    JQT:ApplySkin();
+                end },
+        }),
+    });
+end
+
+-- ---------------------------------------------------------------------------
 -- Alerts
 -- ---------------------------------------------------------------------------
 
 local function alertsCategory()
-    return Category("Alerts & Group", 5, {
+    return Category("Alerts & Group", 6, {
         alertSettings = Group("Objective Complete Alert", {
             alertFlash = O{ name = "Flash", desc = "Briefly highlights a quest in the tracker when you finish one of its objectives.",
                 arg = "AlertFlash", type = "toggle", width = 0.8, set = SetInDB },
@@ -487,7 +527,7 @@ local function windowCategory()
 
     local defaults = ns.CONSTANTS.DB_DEFAULTS.profile;
 
-    return Category("Window", 6, {
+    return Category("Window", 7, {
         positionGroup = Group("Position & Size", {
             lockFrame = O{ name = L('SETTINGS_LOCK_FRAME_NAME'), desc = L('SETTINGS_LOCK_FRAME_DESC'),
                 arg = "LockFrame", type = "toggle",
@@ -548,12 +588,6 @@ local function windowCategory()
                 set = function(info, value)
                     SetInDB(info, value);
                     JQT.tracker:UpdateSettings({ backgroundVisible = JQT.db.profile.DeveloperMode or value });
-                end },
-            backgroundColor = O{ name = L('SETTINGS_BACKGROUND_COLOR_NAME'), desc = L('SETTINGS_BACKGROUND_COLOR_DESC'),
-                arg = "BackgroundColor", type = "color", hasAlpha = true, get = GetColor,
-                set = function(info, r, g, b, a)
-                    SetColor(info, r, g, b, a);
-                    JQT.tracker:UpdateSettings({ backgroundColor = JQT.db.profile.BackgroundColor });
                 end },
         }),
 
@@ -776,6 +810,7 @@ LibStub("AceConfig-3.0"):RegisterOptionsTable("JTS_QuestTracker", function()
             tracking = trackingCategory(),
             questing = questingCategory(),
             appearance = appearanceCategory(),
+            colors = colorsCategory(),
             alerts = alertsCategory(),
             window = windowCategory(),
             advanced = advancedCategory(),

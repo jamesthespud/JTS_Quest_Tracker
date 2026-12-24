@@ -45,13 +45,21 @@ end
 local function hexColor(hex, fallback)
     hex = type(hex) == "string" and hex:gsub("#", "") or "";
     if #hex == 8 then hex = hex:sub(3) end
-    if #hex ~= 6 then return fallback end
+    if #hex ~= 6 or hex:find("%X") then return fallback end
 
     return { r = tonumber(hex:sub(1, 2), 16) / 255, g = tonumber(hex:sub(3, 4), 16) / 255, b = tonumber(hex:sub(5, 6), 16) / 255 };
 end
 
 local function accent()
     return hexColor(JQT.db.profile.ModernAccent, { r = 0.2, g = 1, b = 0.6 });
+end
+
+-- A colour from the settings (Colors page), or the skin's own while that colour is still the default:
+-- the defaults (gold text on black) are Classic's (3.2, idea from YourExBestFriend's fork).
+local function chosenColor(key, own)
+    local value = JQT.db.profile[key];
+    if type(value) ~= "string" or value:upper() == ns.CONSTANTS.DB_DEFAULTS.profile[key] then return own end
+    return hexColor(value, own);
 end
 
 -- A texture drawn from one of our rounded shapes, stretched without stretching its corners.
@@ -331,7 +339,9 @@ local function modernPanel(background)
     local minimal = JQT:IsMinimalSkin();
     local opacity = minimal and (tonumber(JQT.db.profile.MinimalOpacity) or 0.45)
         or (tonumber(JQT.db.profile.ModernOpacity) or 0.88);
-    background.texture:SetVertexColor(PANEL.r, PANEL.g, PANEL.b, opacity);
+    -- How solid it is comes from Panel Opacity, not from the colour's own transparency.
+    local panel = chosenColor("BackgroundColor", PANEL);
+    background.texture:SetVertexColor(panel.r, panel.g, panel.b, opacity);
     background.texture:Show();
 
     if minimal then
@@ -461,12 +471,13 @@ local function styleTrackerHeader(self, trackerContainer, visible, questCount)
         if summary then label = label .. "  " .. self:GetStatusColorCode("complete") .. summary .. "|r" end
 
         font:SetLabel(label);
-        font:SetColor(TEXT);
-        font:SetHoverColor(TEXT);
+        local color = chosenColor("TrackerHeaderFontColor", TEXT);
+        font:SetColor(color);
+        font:SetHoverColor(color);
         font:ModernAccent(accent());
 
-        local text, color = headerCount(self, visible, questCount);
-        if text then font:ModernRight(text, color, not self:IsMinimalSkin() and "pill" or nil) end
+        local text, countColor = headerCount(self, visible, questCount);
+        if text then font:ModernRight(text, countColor, not self:IsMinimalSkin() and "pill" or nil) end
     end);
 
     if self:IsMinimalSkin() then
@@ -503,9 +514,10 @@ function JQT:StyleStickyHeader(sticky, visible, questCount)
     local summary = self.db.profile.TurnInXPSummary and self.GetTurnInSummaryText and self:GetTurnInSummaryText();
     if summary then label = label .. "  " .. self:GetStatusColorCode("complete") .. summary .. "|r" end
 
+    local headerColor = chosenColor("TrackerHeaderFontColor", TEXT);
     font:SetLabel(label);
-    font:SetColor(TEXT);
-    font:SetHoverColor(TEXT);
+    font:SetColor(headerColor);
+    font:SetHoverColor(headerColor);
     font:ModernAccent(accent());
 
     local minimal = self:IsMinimalSkin();
@@ -514,7 +526,8 @@ function JQT:StyleStickyHeader(sticky, visible, questCount)
 
     -- Solid, so the rows scrolling underneath don't show through (Minimal: nearly, to suit its faint panel).
     local alpha = minimal and math.min(1, (tonumber(self.db.profile.MinimalOpacity) or 0.45) + 0.45) or 1;
-    sticky.bg:SetColorTexture(PANEL.r, PANEL.g, PANEL.b, alpha);
+    local panel = chosenColor("BackgroundColor", PANEL);
+    sticky.bg:SetColorTexture(panel.r, panel.g, panel.b, alpha);
     sticky:SetHeight((font:GetRealHeight() or 12) + 14);
 end
 
@@ -548,7 +561,7 @@ local function styleZoneHeader(self, zone, questsInZone)
         if self:IsReadySection(zone) then
             font:SetColor(self:GetStatusColor("complete"));
         else
-            font:SetColor(ZONE);
+            font:SetColor(chosenColor("ZoneHeaderFontColor", ZONE));
         end
         font:SetHoverColor(TEXT);
 
@@ -690,7 +703,8 @@ local function styleQuest(self, quest, questContainer)
         local bg = questContainer.modernRowBg or questContainer:CreateTexture(nil, "BACKGROUND");
         questContainer.modernRowBg = bg;
         rounded(bg, "Round8", 8);
-        bg:SetVertexColor(1, 1, 1, 0.05);
+        local glow = hexColor(p.FocusHighlightColor, { r = 1, g = 1, b = 1 });
+        bg:SetVertexColor(glow.r, glow.g, glow.b, tonumber(p.FocusHighlightOpacity) or 0.05);
         bg:ClearAllPoints();
         bg:SetPoint("TOPLEFT", questContainer, "TOPLEFT", -6, 4);
         bg:SetPoint("BOTTOMRIGHT", questContainer, "BOTTOMRIGHT", 6, 0);
@@ -801,7 +815,6 @@ JQT.skinOptions = function()
         JQT:ApplySkin();
     end
 
-    local function notModern() return not JQT:IsModernSkin() end
     local function notModernOnly() return JQT.db.profile.Skin ~= "Modern" end
     local function notMinimal() return not JQT:IsMinimalSkin() end
 
@@ -812,17 +825,6 @@ JQT.skinOptions = function()
             type = "select", arg = "Skin", values = { Classic = "Classic", Modern = "Modern", Minimal = "Minimal" },
             sorting = { "Classic", "Modern", "Minimal" },
             set = set
-        },
-        accent = {
-            name = "Accent Color", order = 2, width = 0.9,
-            desc = "The color of the bar next to the tracker header in the Modern and Minimal skins.",
-            type = "color", hasAlpha = false, arg = "ModernAccent",
-            get = function() local c = accent(); return c.r, c.g, c.b end,
-            set = function(_, r, g, b)
-                JQT.db.profile.ModernAccent = string.format("%02X%02X%02X", r * 255, g * 255, b * 255);
-                JQT:ApplySkin();
-            end,
-            disabled = notModern
         },
         opacity = {
             name = "Panel Opacity", order = 3, width = 1.0,

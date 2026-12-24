@@ -21,6 +21,13 @@ Part of the **JTS Suite**
 > [!NOTE]
 > JTS Quest Tracker is my own fork of [Butter Quest Tracker](https://github.com/butter-cookie-kitkat/ButterQuestTracker) by Butter Cookie Kitkat, used under its MIT license. It is **not** made, endorsed or supported by Butter Cookie Kitkat, so please report problems here, not to the original author.
 
+## ✨ New in 3.2
+
+- **Focus button:** a small arrow in front of each quest focuses it with one click
+- **Colors page:** every colour in one place, and yours now work in the Modern and Minimal skins too
+- **Live resizing** in Edit Mode
+- **Fixed:** TomTom's arrow goes away with the focus, and tracked recipes load the profession window first, like WoW's own tracker does
+
 ## ✨ New in 3.1
 
 > [!TIP]
@@ -196,9 +203,10 @@ Part of the **JTS Suite**
 | **General** | Skin and its options, preview, minimap button, welcome screen |
 | **Tracking** | Sorting, zone order, ready-to-turn-in placement, filters, dungeon and raid quests only |
 | **Questing** | Quest focus, quest item buttons and hotkey, auto quest, quest objects and nameplate icons, the world map, TomTom and Masque |
-| **Appearance** | Text, Color Blind Mode, tracker header, XP bar, zone headers, quest names, objectives |
+| **Appearance** | Text, tracker header, XP bar, zone headers, quest names, objectives |
+| **Colors** | Text, background, accent and highlight colours, Color Blind Mode, reset colours |
 | **Alerts & Group** | Objective complete flash, chat and sounds, Announce to Party, party progress |
-| **Window** | Position, size, scale, Edit Mode, visibility and fading, background, scrolling |
+| **Window** | Position, size, scale, Edit Mode, visibility and fading, showing the background, scrolling |
 | **Profiles** | Switch, copy and reset profiles; import and export |
 | **Advanced** | Language, developer tools, reset everything |
 
@@ -230,6 +238,9 @@ Type **`/jtsqt bug`** in game: it opens a report with your version, game, recent
 <details>
 <summary><b>Show all versions</b></summary>
 
+- **3.2.0** Focus button, Colors page, your colours in Modern and Minimal, live resizing in Edit Mode. Fixed: TomTom's
+  arrow kept pointing at a quest you had stopped focusing; tracked recipes load the profession window first and are picked
+  in it if it's open; a damaged saved colour stopped the tracker. Several ideas from YourExBestFriend's fork.
 - **3.1.0** More of Retail's tracker (scenarios and Delves, tracked achievements, recipes and Traveler's Log activities),
   share with whoever's missing a quest, an optional waypoint to the turn-in when a quest is done, daily and weekly reset
   timers, and `/jtsqt bug` for a copyable bug report.
@@ -341,5 +352,8 @@ The bundled fonts in `Fonts/` are free fonts used under their own licences (SIL 
 - Ideas for the Minimal skin, the Ready to Turn In section, Turned In Today, Edit Mode support and the Questie
   location for TomTom came from **Waltrapalo**'s fork of JTS Quest Tracker (with testing by Torut). They were
   written again for this version.
+- Ideas for the focus button, the Colors page, colours in the Modern skin, live resizing in Edit Mode, clearing the TomTom
+  arrow and opening recipes in an open profession window came from **YourExBestFriend**'s fork of JTS Quest Tracker (JTS
+  Questie Hook Fix). They were written again for this version.
 - Bundled libraries keep their own licenses: Ace3 including AceDBOptions and AceSerializer (see [`Libs/Ace3-LICENSE.txt`](Libs/Ace3-LICENSE.txt)), LibStub and CallbackHandler.
 - "Butter Quest Tracker" is the original author's name for their addon; it is used here only to credit the source of this fork.

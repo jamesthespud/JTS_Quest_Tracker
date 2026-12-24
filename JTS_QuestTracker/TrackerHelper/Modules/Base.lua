@@ -22,6 +22,9 @@ function Base:_hex2rgb(hex)
     if not cache.hex[hex] then
         hex = hex:gsub("#", "");
 
+        -- A damaged saved or imported colour shows as white instead of stopping the tracker.
+        if hex:find("%X") or (#hex ~= 6 and #hex ~= 8) then hex = "FFFFFF" end
+
         if #hex == 8 then
             cache.hex[hex] = {
                 r = tonumber("0x" .. hex:sub(3,4)) / 255,

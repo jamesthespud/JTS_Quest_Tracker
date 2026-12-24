@@ -134,7 +134,10 @@ local getQuestHeader = JQT.GetQuestHeader;
 function JQT:GetQuestHeader(quest)
     local header = getQuestHeader(self, quest);
 
-    if self.db and self.db.profile.ShowFocusMarker and quest and self:IsFocused(quest.questID) then
+    -- The focus button (FocusButton.lua) already shows it.
+    local button = self.HasFocusButton and self:HasFocusButton(quest);
+
+    if self.db and self.db.profile.ShowFocusMarker and quest and not button and self:IsFocused(quest.questID) then
         header = FOCUS_ICON .. header;
     end
 
@@ -228,6 +231,20 @@ JQT.focusOptions = function()
 
                 get = function() return JQT.db.profile.AutoFocusQuest end,
                 set = function(_, value) JQT.db.profile.AutoFocusQuest = value end
+            },
+
+            focusButton = {
+                name = "Focus Button",
+                desc = "Puts a small arrow in front of each quest. Click it to focus the quest, click it again to stop. It lights up on the focused quest.",
+                type = "toggle",
+                width = 1.2,
+                order = 4,
+
+                get = function() return JQT.db.profile.ShowFocusButton ~= false end,
+                set = function(_, value)
+                    JQT.db.profile.ShowFocusButton = value;
+                    JQT:RefreshView();
+                end
             },
         }
     };

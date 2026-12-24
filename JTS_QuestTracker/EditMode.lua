@@ -109,6 +109,13 @@ local function preview()
     resizing.width = math.floor(math.max(MIN_WIDTH, math.min(MAX_WIDTH, resizing.startWidth + dx)) + 0.5);
     resizing.height = math.floor(math.max(MIN_HEIGHT, math.min(maxHeightLimit(), resizing.startHeight + dy)) + 0.5);
 
+    -- The tracker itself follows along (3.2, idea from YourExBestFriend's fork).
+    if not InCombatLockdown() and (resizing.width ~= resizing.shownWidth or resizing.height ~= resizing.shownHeight) then
+        resizing.shownWidth, resizing.shownHeight = resizing.width, resizing.height;
+        JQT.tracker:UpdateSettings({ width = resizing.width, maxHeight = resizing.height });
+        if JQT.RefreshQuestItemData then JQT:RefreshQuestItemData() end
+    end
+
     place(resizing.width, resizing.height);
 end
 
@@ -121,6 +128,11 @@ local function stopResizing(grip, save)
 
         local p = JQT.db.profile;
         p.Width, p.MaxHeight = resizing.width, resizing.height;
+        JQT.tracker:UpdateSettings({ width = p.Width, maxHeight = p.MaxHeight });
+        JQT:RefreshView();
+    elseif resizing.shownWidth then
+        -- Not saved (combat started, or Edit Mode closed mid-drag): back to the size it had.
+        local p = JQT.db.profile;
         JQT.tracker:UpdateSettings({ width = p.Width, maxHeight = p.MaxHeight });
         JQT:RefreshView();
     end
@@ -187,7 +199,14 @@ local function createBox()
             startWidth = tracker:GetWidth(),
             startHeight = math.max(tracker:GetHeight() or 0, MIN_HEIGHT),
         };
-        self:SetScript("OnUpdate", preview);
+        self:SetScript("OnUpdate", function()
+            -- The button was let go somewhere we didn't get told about.
+            if IsMouseButtonDown and not IsMouseButtonDown("LeftButton") then
+                stopResizing(self, true);
+            else
+                preview();
+            end
+        end);
     end);
     grip:SetScript("OnMouseUp", function(self) stopResizing(self, true) end);
 

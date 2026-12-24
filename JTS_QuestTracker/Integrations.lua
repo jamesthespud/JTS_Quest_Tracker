@@ -78,6 +78,15 @@ local function findLocation(questID)
 end
 
 local waypoint; -- the one waypoint we keep (a new one replaces it)
+local waypointQuest; -- the quest it points to
+local waypointFollowsFocus = false; -- set by focusing a quest, not by hand from the menu
+
+function JQT:ClearTomTomWaypoint()
+    local addon = tomtom();
+    if waypoint and addon and type(addon.RemoveWaypoint) == "function" then pcall(addon.RemoveWaypoint, addon, waypoint) end
+
+    waypoint, waypointQuest, waypointFollowsFocus = nil, nil, false;
+end
 
 function JQT:SetTomTomWaypoint(quest, quiet)
     local addon = tomtom();
@@ -89,7 +98,7 @@ function JQT:SetTomTomWaypoint(quest, quiet)
         return false;
     end
 
-    if waypoint and addon.RemoveWaypoint then pcall(addon.RemoveWaypoint, addon, waypoint) end
+    self:ClearTomTomWaypoint();
 
     local ok, uid = pcall(addon.AddWaypoint, addon, mapID, x, y, {
         title = quest.title,
@@ -100,6 +109,7 @@ function JQT:SetTomTomWaypoint(quest, quiet)
     });
 
     waypoint = ok and uid or nil;
+    waypointQuest = waypoint and quest.questID or nil;
 
     return waypoint ~= nil;
 end
@@ -113,18 +123,44 @@ table.insert(JQT.contextMenuExtras, function(self, root, quest)
 end);
 
 -- Optionally a TomTom waypoint every time you focus a quest (middle-click, menu or Auto-focus).
+-- The arrow goes away with the focus: when you stop focusing, or focus a quest nobody has a location
+-- for, it doesn't keep pointing at the last one (3.2, idea from YourExBestFriend's fork). A waypoint
+-- you set by hand from the menu stays until you replace it or the quest leaves your log.
+local function followFocus(onlyIfChanged)
+    if not JQT.db or not tomtom() then return end
+
+    local questID = JQT.db.profile.TomTomOnFocus and JQT:GetFocusedQuestID() or nil;
+    if onlyIfChanged and waypointFollowsFocus and questID == waypointQuest then return end
+
+    if waypointFollowsFocus then JQT:ClearTomTomWaypoint() end
+    if not questID then return end
+
+    local quest = LibStub("JTSQTQuestLogHelper-1.0"):GetQuest(questID);
+    if quest and JQT:SetTomTomWaypoint(quest, true) then waypointFollowsFocus = true end
+end
+
 local setFocusedQuest = JQT.SetFocusedQuest;
 
 function JQT:SetFocusedQuest(questID, ...)
     local result = setFocusedQuest(self, questID, ...);
 
-    if questID and questID ~= 0 and self.db.profile.TomTomOnFocus and tomtom() then
-        local quest = LibStub("JTSQTQuestLogHelper-1.0"):GetQuest(questID);
-        if quest then self:SetTomTomWaypoint(quest, true) end
-    end
+    followFocus();
 
     return result;
 end
+
+-- The focus can also change without us: from the world map, or when WoW drops it at the turn-in.
+local focusEvents = CreateFrame("Frame");
+pcall(focusEvents.RegisterEvent, focusEvents, "SUPER_TRACKING_CHANGED");
+focusEvents:SetScript("OnEvent", function()
+    C_Timer.After(0, function() followFocus(true) end);
+end);
+
+-- Turned in or abandoned: nothing left to point at.
+LibStub("JTSQTQuestLogHelper-1.0"):OnQuestUpdated(function(updates)
+    local update = waypointQuest and updates[waypointQuest];
+    if update and update.abandoned then JQT:ClearTomTomWaypoint() end
+end);
 
 -- ---------------------------------------------------------------------------
 -- Masque
@@ -194,10 +230,10 @@ JQT.buttonsTabGroups.integrations = function()
             },
             tomtomOnFocus = {
                 name = "TomTom Waypoint When Focusing", order = 2, width = 1.8,
-                desc = "Every time you focus a quest (middle-click, the menu or Auto-focus), TomTom gets a waypoint to it too.",
+                desc = "Every time you focus a quest (middle-click, the menu or Auto-focus), TomTom gets a waypoint to it too. It goes away when you stop focusing.",
                 type = "toggle",
                 get = function() return JQT.db.profile.TomTomOnFocus end,
-                set = function(_, value) JQT.db.profile.TomTomOnFocus = value end,
+                set = function(_, value) JQT.db.profile.TomTomOnFocus = value; followFocus() end,
                 disabled = function() return not tomtom() end
             },
             masqueStatus = {

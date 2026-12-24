@@ -243,6 +243,94 @@ local function untrackRecipe(recipeID, isRecraft)
     stopSound();
 end
 
+--[[
+    Opening a recipe (3.2; the problem was pointed out by YourExBestFriend's fork).
+
+    WoW's own tracker loads the profession window before it asks for a recipe, or the window can open
+    without it. With the window already open on another recipe, we pick the row in its list, instead
+    of having the game open the whole window again. Whenever that can't be done (another tab, a
+    minimized window, a search that hides the recipe) it's WoW's own way: OpenRecipe.
+]]
+local wanted; -- the recipe we're waiting to pick while the window switches to another profession
+
+-- Blizzard's recipe list, while you can see it.
+local function recipeList()
+    local frame = _G.ProfessionsFrame;
+    local list = frame and frame.CraftingPage and frame.CraftingPage.RecipeList;
+    return list and type(list.SelectRecipe) == "function" and list:IsVisible() and list or nil;
+end
+
+local function pickRecipe(recipeID)
+    if try(C_TradeSkillUI.IsDataSourceChanging) then return false end
+
+    local list, info = recipeList(), try(C_TradeSkillUI.GetRecipeInfo, recipeID);
+    if not list or type(info) ~= "table" then return false end
+
+    -- Look first, then scroll: scrolling to a recipe that isn't in the list is an error.
+    if not try(list.SelectRecipe, list, info, false) then return false end
+    try(list.SelectRecipe, list, info, true);
+    return true;
+end
+
+local function baseProfession(info)
+    if type(info) ~= "table" then return nil end
+    local parent = tonumber(info.parentProfessionID);
+    return parent and parent ~= 0 and parent or tonumber(info.professionID);
+end
+
+function JQT:OpenTrackedRecipe(recipeID)
+    wanted = nil;
+
+    if not _G.ProfessionsFrame then try(_G.ProfessionsFrame_LoadUI) end
+
+    if try(C_TradeSkillUI.IsRecipeProfessionLearned, recipeID) == false then
+        -- Not your profession: just show what it needs, like WoW's tracker does.
+        local professions = ns_("Professions");
+        if professions then try(professions.InspectRecipe, recipeID) end
+        return;
+    end
+
+    if not recipeList() then
+        try(C_TradeSkillUI.OpenRecipe, recipeID);
+        return;
+    end
+
+    local target = baseProfession(try(C_TradeSkillUI.GetProfessionInfoByRecipeID, recipeID));
+    local current = baseProfession(try(C_TradeSkillUI.GetBaseProfessionInfo));
+
+    if not target or target == current then
+        if not pickRecipe(recipeID) then try(C_TradeSkillUI.OpenRecipe, recipeID) end
+        return;
+    end
+
+    -- Another profession: switch the open window to it, and pick the recipe once its list is there.
+    if not try(C_TradeSkillUI.OpenTradeSkill, target) then
+        try(C_TradeSkillUI.OpenRecipe, recipeID);
+        return;
+    end
+
+    local request = { recipeID = recipeID, target = target };
+    wanted = request;
+    C_Timer.After(1.5, function()
+        if wanted ~= request then return end
+        wanted = nil;
+        if recipeList() then try(C_TradeSkillUI.OpenRecipe, recipeID) end
+    end);
+end
+
+if HAS.recipes then
+    local listEvents = CreateFrame("Frame");
+    pcall(listEvents.RegisterEvent, listEvents, "TRADE_SKILL_LIST_UPDATE");
+    listEvents:SetScript("OnEvent", function()
+        if not wanted then return end
+        -- A moment later, so Blizzard's window has filled its list first.
+        C_Timer.After(0, function()
+            if not wanted or baseProfession(try(C_TradeSkillUI.GetBaseProfessionInfo)) ~= wanted.target then return end
+            if pickRecipe(wanted.recipeID) then wanted = nil end
+        end);
+    end);
+end
+
 local function recipes(result)
     if not HAS.recipes or not show("ShowTrackedRecipes") then return end
 
@@ -277,15 +365,15 @@ local function recipes(result)
                             if not (MenuUtil and MenuUtil.CreateContextMenu) then return end
                             MenuUtil.CreateContextMenu(UIParent, function(_, root)
                                 root:CreateTitle(title);
-                                root:CreateButton("Open Recipe", function() try(C_TradeSkillUI.OpenRecipe, recipeID) end);
+                                root:CreateButton("Open Recipe", function() JQT:OpenTrackedRecipe(recipeID) end);
                                 root:CreateButton("Stop Tracking", function() untrackRecipe(recipeID, isRecraft) end);
                             end);
                         elseif IsShiftKeyDown() then
                             untrackRecipe(recipeID, isRecraft);
                         elseif IsControlKeyDown() then
                             Compat:InsertChatLink(try(C_TradeSkillUI.GetRecipeLink, recipeID));
-                        elseif try(C_TradeSkillUI.IsRecipeProfessionLearned, recipeID) ~= false then
-                            try(C_TradeSkillUI.OpenRecipe, recipeID);
+                        else
+                            JQT:OpenTrackedRecipe(recipeID);
                         end
                     end,
                 });
